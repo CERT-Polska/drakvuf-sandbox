@@ -106,6 +106,20 @@ class ProcessTree:
                     return process
         return None
 
+    def get_next_process_for_evtid(self, pid: int, evtid: int) -> Optional[Process]:
+        next_process: Optional[Process] = None
+        for process in self.processes:
+            if (
+                process.pid == pid
+                and process.evtid_from is not None
+                and process.evtid_from > evtid
+                and (
+                    next_process is None or process.evtid_from < next_process.evtid_from
+                )
+            ):
+                next_process = process
+        return next_process
+
     def get_process(self, pid: int) -> Optional[Process]:
         """
         Get last seen active process with given PID.
