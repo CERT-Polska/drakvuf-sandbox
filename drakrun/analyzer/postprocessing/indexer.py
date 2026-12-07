@@ -39,6 +39,8 @@ def index_log_file(
                 ):
                     process = process_tree.get_process_for_evtid(pid, event_id)
                     if not process:
+                        process = process_tree.get_next_process_for_evtid(pid, event_id)
+                    if not process:
                         raise RuntimeError(
                             f"No process found for event. Bug? (PID={pid} EventUID={event_id})"
                         )
