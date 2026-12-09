@@ -1,16 +1,21 @@
 import os
+import tempfile
 
 import rq_dashboard
 from flask import jsonify, send_file
 from flask_openapi3 import Info, OpenAPI
 
 from drakrun.lib.config import load_config
+from drakrun.lib.paths import TMP_DIR, make_tmp_dir
 from drakrun.version import __version__
 
 from .api import api
 
 info = Info(title="Drakvuf Sandbox", version=__version__)
 app = OpenAPI(__name__, info=info, static_folder="frontend/dist/assets")
+make_tmp_dir()
+# Request bodies and uploads that Werkzeug spools to disk go here
+tempfile.tempdir = str(TMP_DIR)
 config = load_config()
 app.config.update(
     {
