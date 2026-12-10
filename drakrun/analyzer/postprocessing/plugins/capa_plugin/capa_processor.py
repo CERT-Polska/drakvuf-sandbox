@@ -8,7 +8,7 @@ from tempfile import TemporaryDirectory
 from typing import Any, Dict, Iterator, List, Optional, TextIO, Tuple, Union
 
 import capa.features.address as ca
-import orjson
+import msgspec
 from capa.capabilities.common import find_capabilities
 from capa.engine import MatchResults as EngineMatchResults
 from capa.features.common import Result
@@ -79,11 +79,11 @@ def get_malware_processes(inject_path: Path, pstree_path: Path) -> List[int]:
     # this method gets all the pids in the Drakvuf report that are associated with malware
     with inject_path.open("r") as f:
         # we use the injected processes log to get the malware process' parent pid
-        injected_processes = [orjson.loads(line) for line in f]
+        injected_processes = [msgspec.json.decode(line) for line in f]
 
     with pstree_path.open("r") as f:
         # we use the process tree to get all of the malware process' child processes
-        pstree = orjson.loads(f.read())
+        pstree = msgspec.json.decode(f.read())
 
     # make sure that inject.log has only one entry
     if len(injected_processes):
@@ -112,8 +112,8 @@ def decode_json_lines(fd: TextIO) -> Iterator[Dict]:
     # read and decode json lines into a list of dictionaries
     for line in fd:
         try:
-            # we use orjson for a small performance improvement
-            data = orjson.loads(line.strip())
+            # we use msgspec for a small performance improvement
+            data = msgspec.json.decode(line.strip())
             if (
                 data.get("Plugin") == "apimon"
                 and data.get("Event") == "api_called"
@@ -125,7 +125,7 @@ def decode_json_lines(fd: TextIO) -> Iterator[Dict]:
             if data.get("Plugin") == "syscall" and "FromModule" in data:
                 del data["FromModule"]
             yield data
-        except orjson.JSONDecodeError:
+        except msgspec.DecodeError:
             # sometimes Drakvuf reports bad method names and/or malformed JSON
             logger.debug("bad drakvuf log line: %s", line)
 
@@ -176,7 +176,7 @@ def get_process_memory_dumps(analysis_dir: Path, pid: int) -> Iterator[str]:
     # this is used mainly to get the memdumps by a malware process
     with (analysis_dir / "memdump.log").open("r") as f:
         for line in f:
-            dump = orjson.loads(line)
+            dump = msgspec.json.decode(line)
             if dump["PID"] == pid:
                 yield dump["DumpFilename"]
 
@@ -348,7 +348,7 @@ def capa_analysis(context: PostprocessContext) -> None:
                 [dynamic_capabilities],
                 filter_function=lambda rule: rule.meta.get("att&ck", None),
             ):
-                f.write(orjson.dumps(ttp))
+                f.write(msgspec.json.encode(ttp))
                 f.write(b"\n")
 
     # extract capabilities from the memory dumps
@@ -367,5 +367,5 @@ def capa_analysis(context: PostprocessContext) -> None:
                 for ttp in construct_ttp_blocks(
                     rules, [(dump_name, static_capabilities)]
                 ):
-                    f.write(orjson.dumps(ttp))
+                    f.write(msgspec.json.encode(ttp))
                     f.write(b"\n")
