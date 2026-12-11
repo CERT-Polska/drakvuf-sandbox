@@ -561,6 +561,73 @@ depending on the available resources on your machine. Each worker will run analy
 
     drakrun-worker needs root permissions to work properly
 
+Serving the web UI over HTTPS
+-----------------------------
+
+To serve the web UI over HTTPS, put it behind a reverse proxy that terminates TLS.
+
+Live interaction uses VNC over Websockets. QEMU serves the VNC of ``vm-N`` as a plain Websocket on port ``6400 + N``
+(see ``vnclisten`` in ``/etc/drakrun/cfg.template``), and browsers don't allow plain ``ws://`` connections from an ``https://`` page.
+So when the web UI is opened over HTTPS, it connects to ``wss://<your-host>/vnc/<N>`` instead, and the reverse proxy
+needs to forward this path to ``ws://127.0.0.1:<6400 + N>/``. Over plain HTTP, the web UI still connects directly to port ``6400 + N``.
+
+Example nginx configuration (it supports VM ids from 0 to 99):
+
+.. code-block:: nginx
+
+    map $uri $drakrun_vnc_port {
+        ~^/vnc/(?<vm_id>\d)$     640$vm_id;
+        ~^/vnc/(?<vm_id>\d\d)$   64$vm_id;
+    }
+
+    server {
+        listen 443 ssl;
+        server_name drakvuf.example.com;
+
+        ssl_certificate     /etc/ssl/certs/drakvuf.pem;
+        ssl_certificate_key /etc/ssl/private/drakvuf.key;
+
+        client_max_body_size 100M;
+
+        location / {
+            proxy_pass http://127.0.0.1:5000;
+            proxy_set_header Host $host;
+            proxy_set_header X-Forwarded-Proto $scheme;
+        }
+
+        location /vnc/ {
+            if ($drakrun_vnc_port = "") {
+                return 404;
+            }
+            proxy_pass http://127.0.0.1:$drakrun_vnc_port/;
+            proxy_http_version 1.1;
+            proxy_set_header Upgrade $http_upgrade;
+            proxy_set_header Connection "upgrade";
+            proxy_read_timeout 1h;
+        }
+    }
+
+Example Apache configuration (requires ``mod_ssl``, ``mod_rewrite``, ``mod_proxy``, ``mod_proxy_http`` and ``mod_proxy_wstunnel``):
+
+.. code-block:: apache
+
+    <VirtualHost *:443>
+        ServerName drakvuf.example.com
+
+        SSLEngine on
+        SSLCertificateFile    /etc/ssl/certs/drakvuf.pem
+        SSLCertificateKeyFile /etc/ssl/private/drakvuf.key
+
+        RewriteEngine on
+        RewriteRule ^/vnc/(\d)$     ws://127.0.0.1:640$1/ [P,L]
+        RewriteRule ^/vnc/(\d\d)$   ws://127.0.0.1:64$1/  [P,L]
+
+        ProxyPass        / http://127.0.0.1:5000/
+        ProxyPassReverse / http://127.0.0.1:5000/
+    </VirtualHost>
+
+If the web UI is only reachable through the proxy, you can also block direct access to ports ``6400`` and above from other hosts.
+
 Building from sources
 =====================
 
