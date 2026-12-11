@@ -86,7 +86,7 @@ function SummaryStartupSection() {
         let processInfo = null;
         let badgeValue = "Success";
         let badgeType = "success";
-        if (startupInfo.process && analysisSummary.processes) {
+        if (startupInfo.process != null && analysisSummary.processes) {
             processInfo = analysisSummary.processes[startupInfo.process];
         }
         if (processInfo?.exit_code & 0xc0000000) {
@@ -125,18 +125,24 @@ function SummaryStartupSection() {
                                 )}
                             </td>
                         </tr>
-                        <tr>
-                            <th>Exited at:</th>
-                            <td>
-                                {processInfo.exited_at ? (
-                                    formatDate(
-                                        fromTimestamp(processInfo.exited_at),
-                                    )
-                                ) : (
-                                    <i>(never)</i>
-                                )}
-                            </td>
-                        </tr>
+                        {processInfo ? (
+                            <tr>
+                                <th>Exited at:</th>
+                                <td>
+                                    {processInfo.exited_at ? (
+                                        formatDate(
+                                            fromTimestamp(
+                                                processInfo.exited_at,
+                                            ),
+                                        )
+                                    ) : (
+                                        <i>(never)</i>
+                                    )}
+                                </td>
+                            </tr>
+                        ) : (
+                            []
+                        )}
                         {processInfo?.exited_at ? (
                             <>
                                 <tr>
