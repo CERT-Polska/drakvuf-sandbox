@@ -5,7 +5,7 @@ import string
 from datetime import datetime, timezone
 from typing import Callable, Iterator, List, Optional, Union
 
-import orjson
+import msgspec
 
 logger = logging.getLogger(__name__)
 
@@ -16,7 +16,7 @@ def parse_log(
     with log_file.open("r") as f:
         for line_no, line in enumerate(f):
             try:
-                data = orjson.loads(line)
+                data = msgspec.json.decode(line)
                 if result := filter_cb(data):
                     yield result
             except Exception:

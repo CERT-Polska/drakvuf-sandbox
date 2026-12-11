@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 from typing import Dict, Optional
 
-import orjson
+import msgspec
 
 from ..process_tree import ProcessTree
 from .plugin_base import PostprocessContext
@@ -15,7 +15,7 @@ def get_inject_info(analysis_dir: Path, process_tree: Optional[ProcessTree]) -> 
     if not inject_file.exists():
         return {}
     with inject_file.open("r") as f:
-        inject = orjson.loads(f.read().strip())
+        inject = msgspec.json.decode(f.read().strip())
     status = inject.get("Status")
     if status == "Success":
         pid = inject.get("InjectedPid")
@@ -53,4 +53,4 @@ def generate_report(context: PostprocessContext) -> None:
     }
 
     with (analysis_dir / "report.json").open("wb") as f:
-        f.write(orjson.dumps(report, option=orjson.OPT_INDENT_2))
+        f.write(msgspec.json.format(msgspec.json.encode(report), indent=2))

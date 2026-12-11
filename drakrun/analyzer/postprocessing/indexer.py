@@ -4,7 +4,7 @@ from collections import defaultdict
 from typing import BinaryIO, List, Optional
 
 import msgpack
-import orjson
+import msgspec
 
 from .process_tree import ProcessTree
 
@@ -26,7 +26,7 @@ def index_log_file(
                 entry_data = f.readline()
                 if not entry_data:
                     break
-                entry = orjson.loads(entry_data)
+                entry = msgspec.json.decode(entry_data)
                 pid = entry.get("PID")
                 event_id = entry.get("EventUID")
                 value = entry.get(key) if key is not None else None
