@@ -1,13 +1,14 @@
 import logging
-import os.path
 import secrets
+import shutil
 import string
+import subprocess
 
 import click
 
 from drakrun.lib.config import load_config
 from drakrun.lib.install_info import InstallInfo
-from drakrun.lib.paths import INSTALL_INFO_PATH, initialize_config_files, make_dirs
+from drakrun.lib.paths import INSTALL_INFO_PATH, SNAPSHOT_DIR, initialize_config_files, make_dirs
 from drakrun.lib.storage import REGISTERED_BACKEND_NAMES, get_storage_backend
 from drakrun.lib.vm import VirtualMachine
 
@@ -18,8 +19,21 @@ from .sanity_check import sanity_check
 log = logging.getLogger(__name__)
 
 
+def bake_unattended_iso(xml_path: str, iso_path: str) -> None:
+    """Bake autounattend.xml into an ISO attached during Windows installation."""
+    log.info("Baking unattended.iso for automated installation")
+    if not shutil.which("genisoimage"):
+        log.exception("genisoimage not found, --unattended-xml requires it.")
+        raise click.Abort()
+    try:
+        subprocess.check_output(["genisoimage", "-J", "-r", "-o", iso_path, xml_path], stderr=subprocess.STDOUT)
+        return
+    except subprocess.CalledProcessError:
+        log.exception("Failed to generate unattended.iso.")
+        raise click.Abort()
+
 @click.command(help="Install guest Virtual Machine", no_args_is_help=True)
-@click.argument("iso_path", type=click.Path(exists=True))
+@click.argument("iso_path", type=click.Path(exists=True, resolve_path=True))
 @click.option(
     "--vcpus",
     "vcpus",
@@ -58,6 +72,12 @@ log = logging.getLogger(__name__)
     "lvm_volume_group",
     help="Volume group (only for lvm storage backend)",
 )
+@click.option(
+    "--unattended-xml",
+    "unattended_xml",
+    type=click.Path(exists=True, resolve_path=True),
+    help="Path to autounattend.xml for automated Windows install",
+)
 @check_root
 def install(
     vcpus,
@@ -67,6 +87,7 @@ def install(
     iso_path,
     zfs_tank_name,
     lvm_volume_group,
+    unattended_xml,
 ):
     if storage_backend == "lvm" and lvm_volume_group is None:
         logging.error("lvm storage backend requires --lvm-volume-group")
@@ -84,6 +105,11 @@ def install(
     log.info("Performing installation...")
     passwd_characters = string.ascii_letters + string.digits
     vnc_passwd = "".join(secrets.choice(passwd_characters) for _ in range(8))
+    unattended_iso_path = None
+    if unattended_xml:
+        unattended_iso_path = str(SNAPSHOT_DIR / "unattended.iso")
+        bake_unattended_iso(unattended_xml, unattended_iso_path)
+
     install_info = InstallInfo(
         vcpus=vcpus,
         memory=memory,
@@ -92,6 +118,7 @@ def install(
         vnc_passwd=vnc_passwd,
         zfs_tank_name=zfs_tank_name,
         lvm_volume_group=lvm_volume_group,
+        unattended_iso_path=unattended_iso_path,
     )
     install_info.save(INSTALL_INFO_PATH)
 
@@ -105,7 +132,6 @@ def install(
 
     backend.initialize_vm0_volume(disk_size)
 
-    iso_path = os.path.abspath(iso_path)
     vm0.create(iso_path=iso_path)
 
     banner(

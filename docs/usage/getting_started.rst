@@ -313,6 +313,10 @@ If you want to use defaults and qcow2 storage, download Windows installation ISO
 
     $ drakrun install ./Win10_22H2.iso
 
+If you have an ``autounattend.xml`` matching your Windows ISO, you can request an unattended Windows installation
+by adding ``--unattended-xml /path/to/autounattend.xml``. The answer file is baked into an ISO and attached as a
+second CD-ROM during installation, and ejected automatically by ``drakrun postinstall``. Requires ``genisoimage`` or ``xorrisofs``.
+
 .. note::
 
     **Hint:** If you have only 8GB RAM on your system, the default --memory 4096 setting may not fit in the memory

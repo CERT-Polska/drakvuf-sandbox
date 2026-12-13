@@ -93,6 +93,11 @@ class VirtualMachine:
         if iso_path is not None:
             iso_disk = f"file:{iso_path},{FIRST_CDROM_DRIVE}:cdrom,r"
             disks.append(iso_disk)
+            if self.install_info.unattended_iso_path:
+                disks.append(
+                    f"file:{self.install_info.unattended_iso_path},"
+                    f"{SECOND_CDROM_DRIVE}:cdrom,r"
+                )
 
         self._network_info = start_vm_network(self.vm_id, self.network_conf)
 
@@ -152,3 +157,8 @@ class VirtualMachine:
 
     def eject_cd(self):
         xen_eject_cd(self.vm_name, FIRST_CDROM_DRIVE)
+
+    def eject_unattended_cd(self):
+        if self.install_info.unattended_iso_path:
+            # If unattended install is enabled, we have an additional CD-ROM drive
+            xen_eject_cd(self.vm_name, SECOND_CDROM_DRIVE)

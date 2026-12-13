@@ -27,6 +27,9 @@ class InstallInfo(BaseModel):
     lvm_snapshot_size: str = "1G"
     zfs_tank_name: Optional[str] = None
     lvm_volume_group: Optional[str] = None
+    # Path to a baked unattended.iso (autounattend.xml), attached as a second
+    # CD-ROM while vm-0 boots the installer; None means attended install.
+    unattended_iso_path: Optional[str] = None
 
     @staticmethod
     def load(path: pathlib.Path) -> "InstallInfo":

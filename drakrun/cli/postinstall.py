@@ -25,6 +25,7 @@ def postinstall():
         raise click.Abort()
 
     vm0.eject_cd()
+    vm0.eject_unattended_cd()
     vmi_info = create_vmi_info(vm0)
     vm0.save()
     vm0.storage.snapshot_vm0_volume()
