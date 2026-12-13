@@ -305,6 +305,12 @@ After all tools are installed correctly, we can proceed to actual VM installatio
       --disk-size TEXT                Disk size  [default: 100G]
       --zfs-tank-name TEXT            Tank name (only for ZFS storage backend)
       --lvm-volume-group TEXT         Volume group (only for lvm storage backend)
+      --unattended-xml PATH           Path to autounattend.xml for automated
+                                      Windows install
+      --unattended-iso PATH           Path to a prebuilt unattended.iso
+                                      (contains autounattend.xml at its root)
+                                      for automated Windows install.
+                                      Mutually exclusive with --unattended-xml.
       --help                          Show this message and exit.
 
 If you want to use defaults and qcow2 storage, download Windows installation ISO file into Dom0 and run:
@@ -313,9 +319,12 @@ If you want to use defaults and qcow2 storage, download Windows installation ISO
 
     $ drakrun install ./Win10_22H2.iso
 
-If you have an ``autounattend.xml`` matching your Windows ISO, you can request an unattended Windows installation
-by adding ``--unattended-xml /path/to/autounattend.xml``. The answer file is baked into an ISO and attached as a
-second CD-ROM during installation, and ejected automatically by ``drakrun postinstall``. Requires ``genisoimage`` or ``xorrisofs``.
+.. note::
+    
+    You can request an unattended Windows installation by providing an ``autounattend.xml`` file using
+    ``--unattended-xml /path/to/autounattend.xml`` (the answer file is baked into an ISO, requires ``genisoimage``) 
+    or by passing a prebuilt image with ``--unattended-iso /path/to/unattended.iso``. The ISO is attached as a second CD-ROM during
+    installation, and ejected automatically by ``drakrun postinstall``.
 
 .. note::
 

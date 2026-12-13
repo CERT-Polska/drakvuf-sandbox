@@ -23,11 +23,10 @@ def bake_unattended_iso(xml_path: str, iso_path: str) -> None:
     """Bake autounattend.xml into an ISO attached during Windows installation."""
     log.info("Baking unattended.iso for automated installation")
     if not shutil.which("genisoimage"):
-        log.exception("genisoimage not found, --unattended-xml requires it.")
+        log.error("genisoimage not found, --unattended-xml requires it.")
         raise click.Abort()
     try:
         subprocess.check_output(["genisoimage", "-J", "-r", "-o", iso_path, xml_path], stderr=subprocess.STDOUT)
-        return
     except subprocess.CalledProcessError:
         log.exception("Failed to generate unattended.iso.")
         raise click.Abort()
@@ -78,6 +77,13 @@ def bake_unattended_iso(xml_path: str, iso_path: str) -> None:
     type=click.Path(exists=True, resolve_path=True),
     help="Path to autounattend.xml for automated Windows install",
 )
+@click.option(
+    "--unattended-iso",
+    "unattended_iso",
+    type=click.Path(exists=True, resolve_path=True),
+    help="Path to a prebuilt unattended.iso (contains autounattend.xml at its root) "
+    "for automated Windows install. Mutually exclusive with --unattended-xml.",
+)
 @check_root
 def install(
     vcpus,
@@ -88,7 +94,11 @@ def install(
     zfs_tank_name,
     lvm_volume_group,
     unattended_xml,
+    unattended_iso,
 ):
+    if unattended_xml and unattended_iso:
+        logging.error("--unattended-xml and --unattended-iso are mutually exclusive")
+        raise click.Abort()
     if storage_backend == "lvm" and lvm_volume_group is None:
         logging.error("lvm storage backend requires --lvm-volume-group")
         raise click.Abort()
@@ -109,6 +119,8 @@ def install(
     if unattended_xml:
         unattended_iso_path = str(SNAPSHOT_DIR / "unattended.iso")
         bake_unattended_iso(unattended_xml, unattended_iso_path)
+    elif unattended_iso:
+        unattended_iso_path = unattended_iso
 
     install_info = InstallInfo(
         vcpus=vcpus,
