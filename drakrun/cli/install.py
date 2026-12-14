@@ -8,7 +8,12 @@ import click
 
 from drakrun.lib.config import load_config
 from drakrun.lib.install_info import InstallInfo
-from drakrun.lib.paths import INSTALL_INFO_PATH, SNAPSHOT_DIR, initialize_config_files, make_dirs
+from drakrun.lib.paths import (
+    INSTALL_INFO_PATH,
+    SNAPSHOT_DIR,
+    initialize_config_files,
+    make_dirs,
+)
 from drakrun.lib.storage import REGISTERED_BACKEND_NAMES, get_storage_backend
 from drakrun.lib.vm import VirtualMachine
 
@@ -26,10 +31,14 @@ def bake_unattended_iso(xml_path: str, iso_path: str) -> None:
         log.error("genisoimage not found, --unattended-xml requires it.")
         raise click.Abort()
     try:
-        subprocess.check_output(["genisoimage", "-J", "-r", "-o", iso_path, xml_path], stderr=subprocess.STDOUT)
+        subprocess.check_output(
+            ["genisoimage", "-J", "-r", "-o", iso_path, xml_path],
+            stderr=subprocess.STDOUT,
+        )
     except subprocess.CalledProcessError:
         log.exception("Failed to generate unattended.iso.")
         raise click.Abort()
+
 
 @click.command(help="Install guest Virtual Machine", no_args_is_help=True)
 @click.argument("iso_path", type=click.Path(exists=True, resolve_path=True))
