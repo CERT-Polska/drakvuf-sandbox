@@ -74,8 +74,7 @@ def get_socket_info(context: PostprocessContext) -> None:
                 ), processes in connections.items()
             ],
             "dns_queries": [
-                {"domain": domain, "process_seqids": list(processes)}
-                for domain, processes in dns_queries.items()
+                {"domain": domain, "process_seqids": list(processes)} for domain, processes in dns_queries.items()
             ],
         }
     )

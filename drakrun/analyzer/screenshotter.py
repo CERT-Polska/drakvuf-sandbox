@@ -55,14 +55,11 @@ class Screenshotter:
                         image_hash = hasher.compute(image)
                         if (
                             not prev_image_hash
-                            or hasher.compute_distance(image_hash, prev_image_hash)
-                            > self.diff_threshold
+                            or hasher.compute_distance(image_hash, prev_image_hash) > self.diff_threshold
                         ):
                             prev_image_hash = image_hash
                             screenshot_no += 1
-                            screenshot_name = (
-                                screenshot_dir / f"screenshot_{screenshot_no}.png"
-                            )
+                            screenshot_name = screenshot_dir / f"screenshot_{screenshot_no}.png"
                             image.save(screenshot_name)
                             screenshot_log.write(
                                 json.dumps(

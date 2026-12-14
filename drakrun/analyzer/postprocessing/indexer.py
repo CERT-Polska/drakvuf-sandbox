@@ -34,16 +34,12 @@ def index_log_file(
                     continue
                 event_id = int(event_id, 16)
 
-                if (pid not in processes) or (
-                    processes[pid].evtid_to and processes[pid].evtid_to < event_id
-                ):
+                if (pid not in processes) or (processes[pid].evtid_to and processes[pid].evtid_to < event_id):
                     process = process_tree.get_process_for_evtid(pid, event_id)
                     if not process:
                         process = process_tree.get_next_process_for_evtid(pid, event_id)
                     if not process:
-                        raise RuntimeError(
-                            f"No process found for event. Bug? (PID={pid} EventUID={event_id})"
-                        )
+                        raise RuntimeError(f"No process found for event. Bug? (PID={pid} EventUID={event_id})")
                     processes[pid] = process
                 else:
                     process = processes[pid]
@@ -60,9 +56,7 @@ def index_log_file(
                 if (
                     index_entry["blocks"]
                     and data_start == index_entry["blocks"][-1][1]
-                    and (
-                        value_index is None or index_entry["mapping"][-1] == value_index
-                    )
+                    and (value_index is None or index_entry["mapping"][-1] == value_index)
                 ):
                     # If adjacent blocks belong to the same mapping
                     index_entry["blocks"][-1][1] = f.tell()

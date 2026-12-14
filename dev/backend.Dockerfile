@@ -1,7 +1,7 @@
 FROM python:3.12
 
 COPY ./drakrun /app/drakrun
-COPY ./setup.py ./requirements.txt ./pyproject.toml ./MANIFEST.in /app/
+COPY ./pyproject.toml ./uv.lock ./MANIFEST.in /app/
 
 WORKDIR /app/
 RUN pip install .

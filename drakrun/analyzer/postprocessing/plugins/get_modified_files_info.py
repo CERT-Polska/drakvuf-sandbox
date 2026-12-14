@@ -42,8 +42,7 @@ def get_modified_files_info(context: PostprocessContext) -> None:
         elif data.get("Method") in ["NtCreateFile", "NtOpenFile"]:
             desired_access = data.get("DesiredAccess").split(" | ")
             if not any(
-                access
-                in ["GENERIC_WRITE", "FILE_WRITE_DATA", "FILE_APPEND_DATA", "DELETE"]
+                access in ["GENERIC_WRITE", "FILE_WRITE_DATA", "FILE_APPEND_DATA", "DELETE"]
                 for access in desired_access
             ):
                 return None
@@ -70,9 +69,7 @@ def get_modified_files_info(context: PostprocessContext) -> None:
             "method": method,
         }
 
-    modified_files_log = parse_log(
-        analysis_dir / "filetracer.log", filter_modified_files
-    )
+    modified_files_log = parse_log(analysis_dir / "filetracer.log", filter_modified_files)
 
     opened_files = {}
     modified_files = defaultdict(set)

@@ -40,7 +40,7 @@ class Drakcore:
         return self.session.post(f"{self.host}{endpoint}", *args, **kwargs)
 
     def upload(self, sample, timeout):
-        response = self.post(f"upload", files={"file": sample}, data={"timeout": timeout})
+        response = self.post("upload", files={"file": sample}, data={"timeout": timeout})
         response.raise_for_status()
         return response.json()["task_uid"]
 

@@ -10,9 +10,7 @@ import msgspec
 logger = logging.getLogger(__name__)
 
 
-def parse_log(
-    log_file: pathlib.Path, filter_cb: Callable[[dict], Optional[dict]]
-) -> Iterator[dict]:
+def parse_log(log_file: pathlib.Path, filter_cb: Callable[[dict], Optional[dict]]) -> Iterator[dict]:
     with log_file.open("r") as f:
         for line_no, line in enumerate(f):
             try:
@@ -20,9 +18,7 @@ def parse_log(
                 if result := filter_cb(data):
                     yield result
             except Exception:
-                logger.exception(
-                    "Failed to parse line %d of %s", line_no + 1, log_file.as_posix()
-                )
+                logger.exception("Failed to parse line %d of %s", line_no + 1, log_file.as_posix())
 
 
 def trim_method_name(method: str) -> str:
@@ -30,9 +26,7 @@ def trim_method_name(method: str) -> str:
     WinAPI has two variants for each method using strings: Unicode (W) and ANSI (A).
     We don't care about it, it's easier to trim it from the method name while processing.
     """
-    if method[-1] in ["A", "W"] and method[-2] in (
-        string.ascii_lowercase + string.digits
-    ):
+    if method[-1] in ["A", "W"] and method[-2] in (string.ascii_lowercase + string.digits):
         return method[:-1]
     return method
 

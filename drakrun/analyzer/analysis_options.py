@@ -16,9 +16,7 @@ class AnalysisOptions(BaseModel):
     # Guest VM: entry path inside archive (e.g., "setup/setup.exe")
     guest_archive_entry_path: Optional[str] = None
     # Target directory on guest VM (where files will be placed)
-    guest_target_directory: pathlib.PureWindowsPath = pathlib.PureWindowsPath(
-        "%USERPROFILE%\\Desktop\\"
-    )
+    guest_target_directory: pathlib.PureWindowsPath = pathlib.PureWindowsPath("%USERPROFILE%\\Desktop\\")
     # Working directory set for the sample during execution
     # Default is resolved guest_target_directory
     guest_working_directory: Optional[pathlib.PureWindowsPath] = None
@@ -56,9 +54,7 @@ class AnalysisOptions(BaseModel):
     archive_password: Optional[str] = None
 
     @staticmethod
-    def _apply_defaults(
-        config: DrakrunConfig, options: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def _apply_defaults(config: DrakrunConfig, options: Dict[str, Any]) -> Dict[str, Any]:
         defaults = config.get_drakrun_defaults(options.get("preset"))
         if not config.network.net_enable:
             # If network access is globally disabled, enforce net_enable=False
@@ -73,11 +69,7 @@ class AnalysisOptions(BaseModel):
         return {
             **options,
             **{
-                key: (
-                    options.get(key)
-                    if options.get(key) is not None
-                    else defaults_dict[key]
-                )
+                key: (options.get(key) if options.get(key) is not None else defaults_dict[key])
                 for key in defaults_dict.keys()
             },
             **dict(net_enable=net_enable),

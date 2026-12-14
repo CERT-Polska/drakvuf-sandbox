@@ -45,9 +45,7 @@ log = logging.getLogger(__name__)
     help="Storage backend type",
     is_eager=True,
 )
-@click.option(
-    "--disk-size", "disk_size", default="100G", show_default=True, help="Disk size"
-)
+@click.option("--disk-size", "disk_size", default="100G", show_default=True, help="Disk size")
 @click.option(
     "--zfs-tank-name",
     "zfs_tank_name",
@@ -97,9 +95,7 @@ def install(
 
     backend = get_storage_backend(install_info)
 
-    vm0 = VirtualMachine(
-        vm_id=0, install_info=install_info, network_conf=config.network
-    )
+    vm0 = VirtualMachine(vm_id=0, install_info=install_info, network_conf=config.network)
     # Ensure VM0 is destroyed
     vm0.destroy()
 

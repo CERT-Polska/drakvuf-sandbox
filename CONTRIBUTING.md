@@ -51,14 +51,24 @@ Packages are numbered according to the Drone CI job numbers. You can figure out 
 
 ### Install editable Python packages
 
-Now you can re-install Python packages from sources, using:
+The Python tooling is managed with [uv](https://docs.astral.sh/uv/). After installing `uv`, you can set up an environment with all dependencies from the repository root:
 
 ```
-/opt/venvs/drakcore/bin/pip3 install --editable ./drakcore/
-/opt/venvs/drakrun/bin/pip3 install --editable ./drakrun/
+uv sync
 ```
 
-your changes to the DRAKVUF Sandbox services will be immediately visible after you restart them.
+and run the project tooling through `uv run`, e.g.:
+
+```
+uv run drakrun --help
+```
+
+Linting and formatting is done with [ruff](https://docs.astral.sh/ruff/):
+
+```
+make lint       # ruff check + format check
+make lint-fix   # auto-fix lint findings and reformat
+```
 
 ### Test local changes
 
@@ -67,7 +77,7 @@ your changes to the DRAKVUF Sandbox services will be immediately visible after y
    ```python
    @app.route("/hello-world")
    def hello_world():
-       return 'hello'
+       return "hello"
    ```
 3. Save the file and execute `systemctl restart drak-web`
 4. Navigate to `http://localhost:6300/hello-world`, your new subpage should appear.

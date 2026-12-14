@@ -45,10 +45,7 @@ def make_profile(vm_id, no_restore):
                 drakshell = Drakshell(vm.vm_name)
                 drakshell.connect()
                 drakshell_info = drakshell.get_info()
-                assert (
-                    drakshell_info["pid"] == vmi_info.inject_pid
-                    or drakshell_info["tid"] == vmi_info.inject_tid
-                )
+                assert drakshell_info["pid"] == vmi_info.inject_pid or drakshell_info["tid"] == vmi_info.inject_tid
             except Exception as e:
                 log.warning(
                     "Drakshell is not running or has incorrect state. Removing inject_tid. "

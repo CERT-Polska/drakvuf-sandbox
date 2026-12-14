@@ -54,20 +54,14 @@ def generate_html_report(context: PostprocessContext) -> None:
     offline_files["screenshots"] = []
     screenshots_count = offline_files["metadata.json"].get("screenshots", 0)
     for which in range(screenshots_count):
-        with (context.analysis_dir / f"screenshots/screenshot_{which+1}.png").open(
-            "rb"
-        ) as f:
+        with (context.analysis_dir / f"screenshots/screenshot_{which + 1}.png").open("rb") as f:
             screenshot_data_uri = png_bytes_to_data_uri(f.read())
             offline_files["screenshots"].append(screenshot_data_uri)
 
     template = HTML_TEMPLATE.read_text()
     if OFFLINE_FILES_PLACEHOLDER not in template:
-        raise RuntimeError(
-            f"{HTML_TEMPLATE} has no report data placeholder, rebuild the web frontend"
-        )
+        raise RuntimeError(f"{HTML_TEMPLATE} has no report data placeholder, rebuild the web frontend")
     encoded = encode_offline_files(offline_files)
-    html_report = template.replace(
-        OFFLINE_FILES_PLACEHOLDER, f'window.OFFLINE_FILES_GZIP_BASE64 = "{encoded}";'
-    )
+    html_report = template.replace(OFFLINE_FILES_PLACEHOLDER, f'window.OFFLINE_FILES_GZIP_BASE64 = "{encoded}";')
     (context.analysis_dir / "report.html").write_text(html_report)
     context.update_metadata({"html_report": True})

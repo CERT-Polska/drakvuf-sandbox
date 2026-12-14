@@ -40,16 +40,12 @@ class Injector:
                     proc.kill()
             retcode = proc.poll()
             if check and retcode:
-                raise subprocess.CalledProcessError(
-                    retcode, proc.args, output=outs, stderr=errs
-                )
+                raise subprocess.CalledProcessError(retcode, proc.args, output=outs, stderr=errs)
             return subprocess.CompletedProcess(proc.args, retcode, outs, errs)
 
     def get_cmdline_generic(self, method: str, args: List[str]) -> List[str]:
         """Build base command line for all injection methods"""
-        return get_base_injector_cmdline(
-            self.vm_name, self.kernel_profile_path, self.vmi_info, method, args
-        )
+        return get_base_injector_cmdline(self.vm_name, self.kernel_profile_path, self.vmi_info, method, args)
 
     def get_cmdline_writefile(self, local: str, remote: str) -> List[str]:
         return self.get_cmdline_generic("writefile", ["-e", remote, "-B", local])
@@ -58,38 +54,26 @@ class Injector:
         return self.get_cmdline_generic("readfile", ["-e", remote, "-B", local])
 
     def get_cmdline_createproc(self, exec_cmd: str, wait: bool = False) -> List[str]:
-        return self.get_cmdline_generic(
-            "createproc", ["-e", exec_cmd, *(["-w"] if wait else [])]
-        )
+        return self.get_cmdline_generic("createproc", ["-e", exec_cmd, *(["-w"] if wait else [])])
 
     def get_cmdline_shellcode(self, shellcode_path: str) -> List[str]:
         return self.get_cmdline_generic("shellcode", ["-e", shellcode_path])
 
-    def write_file(
-        self, local_path: str, remote_path: str, timeout: int = 60
-    ) -> subprocess.CompletedProcess:
+    def write_file(self, local_path: str, remote_path: str, timeout: int = 60) -> subprocess.CompletedProcess:
         """
         Copy local file to the VM
         """
         injector_cmd = self.get_cmdline_writefile(local_path, remote_path)
-        return self._run_with_timeout(
-            injector_cmd, timeout=timeout, check=True, capture_output=True
-        )
+        return self._run_with_timeout(injector_cmd, timeout=timeout, check=True, capture_output=True)
 
-    def read_file(
-        self, remote_path: str, local_path: str, timeout: int = 60
-    ) -> subprocess.CompletedProcess:
+    def read_file(self, remote_path: str, local_path: str, timeout: int = 60) -> subprocess.CompletedProcess:
         """
         Copy VM file to local
         """
         injector_cmd = self.get_cmdline_readfile(remote_path, local_path)
-        return self._run_with_timeout(
-            injector_cmd, timeout=timeout, capture_output=True
-        )
+        return self._run_with_timeout(injector_cmd, timeout=timeout, capture_output=True)
 
-    def create_process(
-        self, cmdline: str, wait: bool = False, timeout: int = 60
-    ) -> subprocess.CompletedProcess:
+    def create_process(self, cmdline: str, wait: bool = False, timeout: int = 60) -> subprocess.CompletedProcess:
         """
         Create a process inside the VM with given command line
         """

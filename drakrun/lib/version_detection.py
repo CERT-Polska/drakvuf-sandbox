@@ -26,10 +26,7 @@ def get_drakvuf_version() -> DrakvufVersionInfo:
             encoding="utf-8",
         )
     except subprocess.CalledProcessError:
-        raise RuntimeError(
-            "Failed to execute 'drakvuf -h' command. "
-            "Make sure you have Drakvuf installed."
-        )
+        raise RuntimeError("Failed to execute 'drakvuf -h' command. Make sure you have Drakvuf installed.")
 
     help_string = output.stderr
     version_string = help_string.splitlines()[0]
@@ -40,8 +37,7 @@ def get_drakvuf_version() -> DrakvufVersionInfo:
         build = match.group(3)
     else:
         raise RuntimeError(
-            "Failed to extract Drakvuf version from 'drakvuf -h' command. "
-            f"Version string is: {version_string}"
+            f"Failed to extract Drakvuf version from 'drakvuf -h' command. Version string is: {version_string}"
         )
 
     supports_shellexec_verb = "-V <shellexec verb>" in help_string

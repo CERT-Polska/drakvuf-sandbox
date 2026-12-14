@@ -58,9 +58,7 @@ def prepare_output_dir(output_dir: pathlib.Path, options: AnalysisOptions) -> No
         for dirname in options.extra_output_subdirs:
             subdir = output_dir.joinpath(dirname).resolve()
             if not subdir.relative_to(output_dir.resolve()):
-                raise RuntimeError(
-                    f"Incorrect directory name {dirname} in extra_output_subdirs option"
-                )
+                raise RuntimeError(f"Incorrect directory name {dirname} in extra_output_subdirs option")
             subdir.mkdir()
 
 
@@ -79,9 +77,7 @@ def args_dict_to_list(args: Dict[str, Any]) -> List[str]:
     return args_list
 
 
-def prepare_drakvuf_args(
-    output_dir: pathlib.Path, options: AnalysisOptions
-) -> List[str]:
+def prepare_drakvuf_args(output_dir: pathlib.Path, options: AnalysisOptions) -> List[str]:
     base_args = {
         "-a": [plugin_name for plugin_name in options.plugins],
         "-t": options.timeout,
@@ -109,17 +105,12 @@ def prepare_drakvuf_args(
     return args_dict_to_list(base_args)
 
 
-def drop_sample_to_vm(
-    injector: Injector, sample_path: pathlib.Path, target_path: str
-) -> str:
+def drop_sample_to_vm(injector: Injector, sample_path: pathlib.Path, target_path: str) -> str:
     result = injector.write_file(str(sample_path), target_path)
     try:
         return json.loads(result.stdout)["ProcessName"]
     except ValueError as e:
-        log.error(
-            "JSON decode error occurred when tried to parse injector's logs. "
-            f"Raw log line: {result.stdout}"
-        )
+        log.error(f"JSON decode error occurred when tried to parse injector's logs. Raw log line: {result.stdout}")
         raise e
 
 
@@ -132,22 +123,14 @@ def extract_archive_on_vm(
     guest_target_directory: pathlib.PureWindowsPath,
     archive_password: Optional[str],
 ) -> pathlib.PureWindowsPath:
-    guest_archive_target_path = guest_target_directory / pathlib.PureWindowsPath(
-        guest_archive_name
-    )
+    guest_archive_target_path = guest_target_directory / pathlib.PureWindowsPath(guest_archive_name)
     if guest_archive_target_path.suffix.lower() != ".zip":
         guest_archive_target_path = guest_archive_target_path.with_suffix(".zip")
-    log.info(
-        f"Copying archive to the VM ({host_sample_path.as_posix()} -> {guest_archive_target_path})..."
-    )
-    guest_archive_resolved_path = drop_sample_to_vm(
-        injector, host_sample_path, str(guest_archive_target_path)
-    )
+    log.info(f"Copying archive to the VM ({host_sample_path.as_posix()} -> {guest_archive_target_path})...")
+    guest_archive_resolved_path = drop_sample_to_vm(injector, host_sample_path, str(guest_archive_target_path))
     guest_extraction_dir = pathlib.PureWindowsPath(guest_archive_resolved_path).parent
     if config.drakrun.use_7zip:
-        log.info(
-            f"Expanding archive using 7-Zip {guest_archive_resolved_path} -> {guest_extraction_dir}..."
-        )
+        log.info(f"Expanding archive using 7-Zip {guest_archive_resolved_path} -> {guest_extraction_dir}...")
         command = [
             config.drakrun.path_to_7zip,
             "x",
@@ -156,12 +139,8 @@ def extract_archive_on_vm(
             *(["-p" + archive_password] if archive_password else []),
         ]
     else:
-        log.info(
-            f"Expanding archive using Expand-Archive {guest_archive_resolved_path} -> {guest_extraction_dir}..."
-        )
-        command = prepare_ps_command(
-            f"Expand-Archive -Force {guest_archive_resolved_path} {guest_extraction_dir}"
-        )
+        log.info(f"Expanding archive using Expand-Archive {guest_archive_resolved_path} -> {guest_extraction_dir}...")
+        command = prepare_ps_command(f"Expand-Archive -Force {guest_archive_resolved_path} {guest_extraction_dir}")
     drakshell.check_call(command)
     return guest_extraction_dir
 
@@ -184,9 +163,7 @@ def analyze_file(
     # so if Drakvuf implements the improved shellexec injection: it should be
     # our first choice for binaries
     preferred_start_method: StartMethod = (
-        "shellexec"
-        if shellexec_supported and not config.drakrun.no_shellexec
-        else "createproc"
+        "shellexec" if shellexec_supported and not config.drakrun.no_shellexec else "createproc"
     )
 
     if options.start_method == "runas" and not shellexec_supported:
@@ -208,7 +185,8 @@ def analyze_file(
 
     if options.extract_archive:
         log.info(
-            f"Archive mode: extract_archive=True, guest_archive_entry_path={options.guest_archive_entry_path}, start_command={options.start_command}"
+            f"Archive mode: extract_archive=True, guest_archive_entry_path={options.guest_archive_entry_path}, "
+            f"start_command={options.start_command}"
         )
         if not options.guest_archive_entry_path and not options.start_command:
             raise ValueError(
@@ -216,9 +194,7 @@ def analyze_file(
                 "to know what to execute after unpacking archive."
             )
 
-    with run_vm(
-        vm_id, install_info, network_conf, no_restore=options.no_vm_restore
-    ) as vm:
+    with run_vm(vm_id, install_info, network_conf, no_restore=options.no_vm_restore) as vm:
         network_info = vm.get_network_info()
         injector = Injector(vm.vm_name, vmi_info, kernel_profile_path)
 
@@ -241,9 +217,7 @@ def analyze_file(
             # If sample_filename is not explicitly defined, get
             # target archive file name from host_sample_path
             if options.sample_filename is None:
-                options.sample_filename = get_sample_filename_from_host_path(
-                    options.host_sample_path
-                )
+                options.sample_filename = get_sample_filename_from_host_path(options.host_sample_path)
             target_dir = extract_archive_on_vm(
                 config,
                 drakshell,
@@ -255,19 +229,14 @@ def analyze_file(
             )
 
             if options.start_command is None:
-                archive_executable_path = str(
-                    target_dir / options.guest_archive_entry_path
-                )
+                archive_executable_path = str(target_dir / options.guest_archive_entry_path)
                 # Set working directory to the archive entry's parent directory
                 if options.guest_working_directory is None:
-                    options.guest_working_directory = pathlib.PureWindowsPath(
-                        archive_executable_path
-                    ).parent
+                    options.guest_working_directory = pathlib.PureWindowsPath(archive_executable_path).parent
+                log.info(f"Archive mode: setting start_command from archive_entry_path: {archive_executable_path}")
                 log.info(
-                    f"Archive mode: setting start_command from archive_entry_path: {archive_executable_path}"
-                )
-                log.info(
-                    f"  target_dir={target_dir}, guest_working_directory={options.guest_working_directory} guest_archive_entry_path={options.guest_archive_entry_path}"
+                    f"  target_dir={target_dir}, guest_working_directory={options.guest_working_directory} "
+                    f"guest_archive_entry_path={options.guest_archive_entry_path}"
                 )
                 start_method, options.start_command = get_startup_method_and_argv(
                     archive_executable_path, preferred_start_method
@@ -283,36 +252,25 @@ def analyze_file(
 
         elif options.host_sample_path is not None:
             log.info(
-                f"Normal file mode: host_sample_path={options.host_sample_path}, sample_filename={options.sample_filename}"
+                f"Normal file mode: host_sample_path={options.host_sample_path}, "
+                f"sample_filename={options.sample_filename}"
             )
             # If sample_filename is not explicitly defined, get
             # target file name from host_sample_path
             if options.sample_filename is None:
-                options.sample_filename = get_sample_filename_from_host_path(
-                    options.host_sample_path
-                )
+                options.sample_filename = get_sample_filename_from_host_path(options.host_sample_path)
             # Determine the full executable path on guest VM
             lower_target_name = options.sample_filename.lower()
-            if not lower_target_name.startswith(
-                "c:"
-            ) and not lower_target_name.startswith("%"):
+            if not lower_target_name.startswith("c:") and not lower_target_name.startswith("%"):
                 # Relative path: append to target directory
-                guest_executable_path = (
-                    options.guest_target_directory / options.sample_filename
-                )
+                guest_executable_path = options.guest_target_directory / options.sample_filename
             else:
                 # Absolute path: use as-is
                 guest_executable_path = pathlib.PureWindowsPath(options.sample_filename)
-            log.info(
-                f"Copying sample to the VM ({options.host_sample_path.as_posix()} -> {guest_executable_path})..."
-            )
-            guest_executable_path = drop_sample_to_vm(
-                injector, options.host_sample_path, str(guest_executable_path)
-            )
+            log.info(f"Copying sample to the VM ({options.host_sample_path.as_posix()} -> {guest_executable_path})...")
+            guest_executable_path = drop_sample_to_vm(injector, options.host_sample_path, str(guest_executable_path))
 
-            resolved_guest_executable_dir = pathlib.PureWindowsPath(
-                guest_executable_path
-            ).parent
+            resolved_guest_executable_dir = pathlib.PureWindowsPath(guest_executable_path).parent
 
             if options.guest_working_directory is None:
                 options.guest_working_directory = resolved_guest_executable_dir

@@ -24,9 +24,7 @@ def version():
         drakvuf_version.build,
     )
     log.info(" - Debug build: %s", drakvuf_version.debug_build)
-    log.info(
-        " - ShellExecute verb support: %s", drakvuf_version.supports_shellexec_verb
-    )
+    log.info(" - ShellExecute verb support: %s", drakvuf_version.supports_shellexec_verb)
     log.info(" - 64-bit clr.dll profile support: %s", drakvuf_version.supports_clr64)
 
     xen_version = get_xen_version()
@@ -39,5 +37,5 @@ def version():
     if not is_drakvuf_supported(drakvuf_version):
         log.warning(
             "Current DRAKVUF version is not supported. Minimum supported version is %d.%d",
-            *MINIMUM_SUPPORTED_DRAKVUF_VERSION[0]
+            *MINIMUM_SUPPORTED_DRAKVUF_VERSION[0],
         )

@@ -1,8 +1,8 @@
 rwildcard = $(foreach d,$(wildcard $1*),\
-                $(call rwildcard,$d/,$2) \
-                $(filter $(subst *,%,$2),$d))
+	$(call rwildcard,$d/,$2) \
+	$(filter $(subst *,%,$2),$d))
 WEB_SOURCE_FILES := $(call rwildcard,drakrun/web/frontend/src/,*.js) $(call rwildcard,drakrun/web/frontend/src/,*.jsx) $(call rwildcard,drakrun/web/frontend/src/,*.css)
-PYTHON_SOURCE_FILES := $(call rwildcard,drakrun/,*.py) drakrun/data pyproject.toml MANIFEST.in requirements.txt setup.py
+PYTHON_SOURCE_FILES := $(call rwildcard,drakrun/,*.py) drakrun/data pyproject.toml MANIFEST.in uv.lock
 
 .PHONY: all
 all: dist/*.whl
@@ -10,9 +10,9 @@ all: dist/*.whl
 dist/*.whl: $(PYTHON_SOURCE_FILES) drakrun/web/frontend/dist drakrun/tools/get-explorer-pid drakrun/tools/drakshell/drakshell
 	rm -f dist/*.whl
 ifndef DIST
-	DRAKRUN_VERSION_TAG=$(shell git rev-parse --short HEAD) python3 setup.py bdist_wheel
+	DRAKRUN_VERSION_TAG=$(shell git rev-parse --short HEAD) uv build
 else
-	python3 setup.py bdist_wheel
+	uv build
 endif
 
 drakrun/web/frontend/dist: drakrun/web/frontend/node_modules $(WEB_SOURCE_FILES) drakrun/web/frontend/vite.config.js drakrun/web/frontend/index.html
@@ -36,4 +36,14 @@ clean:
 
 .PHONY: install
 install: all
-	pip install dist/*.whl
+	uv pip install dist/*.whl
+
+.PHONY: lint
+lint:
+	uv run ruff check drakrun
+	uv run ruff format --check drakrun
+
+.PHONY: lint-fix
+lint-fix:
+	uv run ruff check --fix drakrun
+	uv run ruff format drakrun

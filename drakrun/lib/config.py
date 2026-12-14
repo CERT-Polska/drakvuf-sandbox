@@ -126,9 +126,7 @@ class DrakrunConfig(BaseSettings):
     s3: Optional[S3StorageConfigSection] = None
     preset: Dict[str, DrakrunDefaultsPresetSection] = Field(default_factory=dict)
 
-    def get_drakrun_defaults(
-        self, preset_name: Optional[str] = None
-    ) -> DrakrunDefaultsPresetSection:
+    def get_drakrun_defaults(self, preset_name: Optional[str] = None) -> DrakrunDefaultsPresetSection:
         if preset_name is None:
             preset = dict(DrakrunDefaultsPresetSection())
         elif preset_name not in self.preset:
@@ -137,10 +135,7 @@ class DrakrunConfig(BaseSettings):
             preset = dict(self.preset[preset_name])
         global_defaults = dict(self.drakrun)
         return DrakrunDefaultsPresetSection(
-            **{
-                key: (preset[key] if preset[key] is not None else global_defaults[key])
-                for key in preset.keys()
-            }
+            **{key: (preset[key] if preset[key] is not None else global_defaults[key]) for key in preset.keys()}
         )
 
     @classmethod

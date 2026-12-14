@@ -62,9 +62,7 @@ class VirtualMachine:
         template = template.replace("{{ VCPUS }}", str(self.install_info.vcpus))
         template = template.replace("{{ MEMORY }}", str(self.install_info.memory))
         template = template.replace("{{ VNC_PASS }}", str(self.install_info.vnc_passwd))
-        template = template.replace(
-            "{{ BRIDGE_NAME }}", str(self._network_info.bridge_name)
-        )
+        template = template.replace("{{ BRIDGE_NAME }}", str(self._network_info.bridge_name))
 
         if self.vm_id == 0:
             reboot_action = self.install_info.reboot_vm0_action
@@ -105,9 +103,7 @@ class VirtualMachine:
 
     def restore(self, snapshot_path: Optional[str] = None, cold_boot=False) -> None:
         if not cold_boot and snapshot_path is None:
-            snapshot_path = (
-                Path(self.install_info.snapshot_dir) / "snapshot.sav"
-            ).as_posix()
+            snapshot_path = (Path(self.install_info.snapshot_dir) / "snapshot.sav").as_posix()
         # Ensure VM is destroyed
         self.destroy()
         # No need to rollback vm-0. Since the state of vm-0
@@ -134,9 +130,7 @@ class VirtualMachine:
 
     def save(self, snapshot_path: Optional[str] = None) -> None:
         if snapshot_path is None:
-            snapshot_path = (
-                Path(self.install_info.snapshot_dir) / "snapshot.sav"
-            ).as_posix()
+            snapshot_path = (Path(self.install_info.snapshot_dir) / "snapshot.sav").as_posix()
 
         log.info(f"Saving VM {self.vm_name}")
         xen_save_vm(self.vm_name, snapshot_path)

@@ -1,17 +1,18 @@
+import errno
 import logging
 import os
 import re
-import errno
 import socket
 import time
 import uuid
 
 import requests
-from paramiko.rsakey import RSAKey
 from fabric import Connection
-from .socks import create_connection, make_session
+from paramiko.rsakey import RSAKey
 from python_socks import ProxyError
 from python_socks._proto.socks5 import ReplyCode
+
+from .socks import create_connection, make_session
 
 
 class VMRunnerConfig:
@@ -39,7 +40,8 @@ class DrakvufVM:
         """
         if self.config.RUNNER_USE_SOCKS:
             return create_connection(
-                self.vm_ip, port,
+                self.vm_ip,
+                port,
                 proxy_username=self.config.RUNNER_SOCKS_USERNAME,
                 proxy_password=self.config.RUNNER_SOCKS_PASSWORD,
                 proxy_host=self.config.RUNNER_SOCKS_HOST,
@@ -55,10 +57,11 @@ class DrakvufVM:
         Establishes SSH session with VM and returns fabric.Connection object
         """
         sock = self.connect_tcp(22)
-        return Connection(self.vm_ip, user="root", connect_kwargs={
-            "pkey": self.vm_ssh_key,
-            "sock": sock
-        })
+        return Connection(
+            self.vm_ip,
+            user="root",
+            connect_kwargs={"pkey": self.vm_ssh_key, "sock": sock},
+        )
 
     @classmethod
     def http_session(cls):
@@ -66,26 +69,24 @@ class DrakvufVM:
         Returns requests.Session object with proper proxy setting to access VM ports
         """
         if cls.config.RUNNER_USE_SOCKS:
-            return make_session(f"socks5://"
-                                f"{cls.config.RUNNER_SOCKS_USERNAME}:"
-                                f"{cls.config.RUNNER_SOCKS_PASSWORD}"
-                                f"@{cls.config.RUNNER_SOCKS_HOST}:"
-                                f"{cls.config.RUNNER_SOCKS_PORT}")
+            return make_session(
+                f"socks5://"
+                f"{cls.config.RUNNER_SOCKS_USERNAME}:"
+                f"{cls.config.RUNNER_SOCKS_PASSWORD}"
+                f"@{cls.config.RUNNER_SOCKS_HOST}:"
+                f"{cls.config.RUNNER_SOCKS_PORT}"
+            )
         else:
             return requests.Session()
 
     def suspend(self):
         session = self.http_session()
-        response = session.post(f"{self.config.RUNNER_API_URL}/vm/suspend", json={
-            "identity": self.identity
-        })
+        response = session.post(f"{self.config.RUNNER_API_URL}/vm/suspend", json={"identity": self.identity})
         response.raise_for_status()
 
     def destroy(self):
         session = self.http_session()
-        response = session.post(f"{self.config.RUNNER_API_URL}/vm/destroy", json={
-            "identity": self.identity
-        })
+        response = session.post(f"{self.config.RUNNER_API_URL}/vm/destroy", json={"identity": self.identity})
         response.raise_for_status()
 
     def is_alive(self):
@@ -115,16 +116,16 @@ class DrakvufVM:
                 if self.is_alive() == alive:
                     return
                 time.sleep(0.5)
-            logging.info(f"Try {tries+1}/12: Machine still {'not ' if alive else ''}alive")
+            logging.info(f"Try {tries + 1}/12: Machine still {'not ' if alive else ''}alive")
         raise RuntimeError("Machine not reached in expected time")
 
     @staticmethod
     def get_vm_identity():
         sanitize = lambda v: re.sub(r"[^a-zA-Z0-9_\-]", "_", v)[:48]
         if os.getenv("GITLAB_CI"):
-            return sanitize(f'gitlab-{os.getenv("CI_COMMIT_REF_NAME")}-{os.getenv("VM_SUFFIX")}')
+            return sanitize(f"gitlab-{os.getenv('CI_COMMIT_REF_NAME')}-{os.getenv('VM_SUFFIX')}")
         elif os.getenv("GITHUB_ACTION"):
-            return sanitize(f'github-{os.getenv("GITHUB_REF_NAME")}-{os.getenv("VM_SUFFIX")}')
+            return sanitize(f"github-{os.getenv('GITHUB_REF_NAME')}-{os.getenv('VM_SUFFIX')}")
         return None
 
     @classmethod
@@ -134,11 +135,14 @@ class DrakvufVM:
 
         identity = cls.get_vm_identity() or str(uuid.uuid4())
         session = cls.http_session()
-        response = session.post(f"{cls.config.RUNNER_API_URL}/vm/build", json={
-            "identity": identity,
-            "image": base_image,
-            "ssh_key": ssh_pub_key,
-        })
+        response = session.post(
+            f"{cls.config.RUNNER_API_URL}/vm/build",
+            json={
+                "identity": identity,
+                "image": base_image,
+                "ssh_key": ssh_pub_key,
+            },
+        )
         response.raise_for_status()
         vm_spec = response.json()
         vm_identity, vm_ip = vm_spec["identity"], vm_spec["ip"]

@@ -13,18 +13,14 @@ log = logging.getLogger(__name__)
 # ("no default audio driver available") unless an explicit audio backend is configured.
 # Xen 4.19 (QEMU 8.0) falls back to a default backend, so older templates still work there.
 AUDIO_BACKEND_REQUIRED_SINCE_XEN = (4, 20)
-AUDIO_BACKEND_ARGS = (
-    '"-audiodev", "none,id=snd0", "-global", "hda-duplex.audiodev=snd0"'
-)
+AUDIO_BACKEND_ARGS = '"-audiodev", "none,id=snd0", "-global", "hda-duplex.audiodev=snd0"'
 AUDIO_BACKEND_LINE = f"device_model_args_hvm = [ {AUDIO_BACKEND_ARGS} ]"
 
 
 def get_xen_version() -> Optional[Tuple[int, int]]:
     """Returns (major, minor) of the running Xen, or None if it can't be determined"""
     try:
-        output = subprocess.run(
-            ["xl", "info"], capture_output=True, text=True, check=True, timeout=10
-        ).stdout
+        output = subprocess.run(["xl", "info"], capture_output=True, text=True, check=True, timeout=10).stdout
     except (OSError, subprocess.SubprocessError):
         return None
     fields = {}

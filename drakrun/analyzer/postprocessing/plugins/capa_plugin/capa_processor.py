@@ -114,11 +114,7 @@ def decode_json_lines(fd: TextIO) -> Iterator[Dict]:
         try:
             # we use msgspec for a small performance improvement
             data = msgspec.json.decode(line.strip())
-            if (
-                data.get("Plugin") == "apimon"
-                and data.get("Event") == "api_called"
-                and "Arguments" not in data
-            ):
+            if data.get("Plugin") == "apimon" and data.get("Event") == "api_called" and "Arguments" not in data:
                 data["Arguments"] = []
             if data.get("Plugin") == "syscall" and "FromParentModule" in data:
                 del data["FromParentModule"]
@@ -153,9 +149,7 @@ def dynamic_capa_analysis(
         logger.debug("missing syscall.log file")
 
     if not calls:
-        raise RuntimeError(
-            "both syscall.log and apimon.log are either empty or non-existent"
-        )
+        raise RuntimeError("both syscall.log and apimon.log are either empty or non-existent")
 
     # initialize the Drakvuf capa feature extractor with the captured calls
     extractor = get_drakvuf_feature_extractor(calls)
@@ -167,7 +161,8 @@ def dynamic_capa_analysis(
     # extract dymamic capabilities
     capabilities, _ = find_capabilities(rules, extractor)
 
-    # analysis_dir is returned for conformity reasons with the ttp generation function (same routine for both static and dynamic capability extraction)
+    # analysis_dir is returned for conformity reasons with the ttp generation function
+    # (same routine for both static and dynamic capability extraction)
     return analysis_dir, capabilities
 
 
@@ -181,9 +176,7 @@ def get_process_memory_dumps(analysis_dir: Path, pid: int) -> Iterator[str]:
                 yield dump["DumpFilename"]
 
 
-def static_capa_analysis(
-    dump_path: Path, rules: RuleSet
-) -> Tuple[Path, ResultDocumentMatchResults]:
+def static_capa_analysis(dump_path: Path, rules: RuleSet) -> Tuple[Path, ResultDocumentMatchResults]:
     """get the input file's capa format"""
     try:
         input_format = get_auto_format(dump_path)
@@ -222,15 +215,9 @@ def static_memory_dumps_capa_analysis(
     worker_pool_processes: int,
     malware_pids: List[int],
 ) -> Iterator[Tuple[Path, ResultDocumentMatchResults]]:
-    malware_dumps = list(
-        itertools.chain(
-            *(get_process_memory_dumps(analysis_dir, pid) for pid in malware_pids)
-        )
-    )
+    malware_dumps = list(itertools.chain(*(get_process_memory_dumps(analysis_dir, pid) for pid in malware_pids)))
 
-    with TemporaryDirectory(
-        prefix="capa-dumps-", dir=TMP_DIR
-    ) as dump_extraction_directory:
+    with TemporaryDirectory(prefix="capa-dumps-", dir=TMP_DIR) as dump_extraction_directory:
         # extract all memory dumps temporarily into a dumps/ folder
         with zipfile.ZipFile(analysis_dir / DUMPS_ZIP, "r") as zip_ref:
             # extract the memory dumps into the temporary directory
@@ -239,17 +226,13 @@ def static_memory_dumps_capa_analysis(
 
         # extract the capabilities within each memory dump, one per thread
         pool = multiprocessing.Pool(processes=worker_pool_processes)
-        yield from pool.starmap(
-            static_capa_analysis, map(lambda dump: (dumps / dump, rules), malware_dumps)
-        )
+        yield from pool.starmap(static_capa_analysis, map(lambda dump: (dumps / dump, rules), malware_dumps))
 
 
 def format_capa_address(address: Union[Tuple, ca.Address]) -> Dict:
     """This method formats capa address (in the format of tuples) into a single dictionary"""
     if isinstance(address, tuple):
-        return functools.reduce(
-            lambda a, b: a | b, [format_capa_address(addr) for addr in address]
-        )
+        return functools.reduce(lambda a, b: a | b, [format_capa_address(addr) for addr in address])
     elif isinstance(
         address,
         (ca.AbsoluteVirtualAddress, ca.RelativeVirtualAddress, ca.FileOffsetAddress),
@@ -278,16 +261,12 @@ def format_capa_address(address: Union[Tuple, ca.Address]) -> Dict:
         return {"address": address}
 
 
-def construct_ttp_block(
-    rule: Rule, addresses: List[Tuple[ca.Address, Result]]
-) -> Dict[str, Any]:
+def construct_ttp_block(rule: Rule, addresses: List[Tuple[ca.Address, Result]]) -> Dict[str, Any]:
     name = rule.name.split("/")[0]
     mbc = rule.meta.get("mbc", None)
     attck = rule.meta.get("att&ck", None)
     occurrences = [format_capa_address(address=address) for address, _ in addresses]
-    occurrences = [
-        dict(t) for t in {tuple(d.items()) for d in occurrences}
-    ]  # remove duplicate addresses
+    occurrences = [dict(t) for t in {tuple(d.items()) for d in occurrences}]  # remove duplicate addresses
 
     ttp_block = dict()
     ttp_block.update({"name": name})
@@ -337,9 +316,7 @@ def capa_analysis(context: PostprocessContext) -> None:
 
     # extract capabilities from the Drakvuf report
     if config.analyze_drakmon_log:
-        dynamic_capabilities = dynamic_capa_analysis(
-            analysis_dir, rules, malware_pids=malware_pids
-        )
+        dynamic_capabilities = dynamic_capa_analysis(analysis_dir, rules, malware_pids=malware_pids)
 
         # write the extracted TTPs to the analysis dir
         with (analysis_dir / "ttps.json").open("wb") as f:
@@ -364,8 +341,6 @@ def capa_analysis(context: PostprocessContext) -> None:
         # dump the TTPs for each memdump into a jsonl file
         for dump_name, static_capabilities in static_capabilities_per_file:
             with (dumps_ttp_path / dump_name).open("wb") as f:
-                for ttp in construct_ttp_blocks(
-                    rules, [(dump_name, static_capabilities)]
-                ):
+                for ttp in construct_ttp_blocks(rules, [(dump_name, static_capabilities)]):
                     f.write(msgspec.json.encode(ttp))
                     f.write(b"\n")

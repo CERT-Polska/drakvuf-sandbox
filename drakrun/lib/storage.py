@@ -138,10 +138,7 @@ class ZfsStorageBackend(StorageBackendBase):
                 stderr=subprocess.DEVNULL,
             )
         except subprocess.CalledProcessError:
-            raise RuntimeError(
-                "Failed to execute zfs command. "
-                "Make sure you have ZFS support installed."
-            )
+            raise RuntimeError("Failed to execute zfs command. Make sure you have ZFS support installed.")
 
     def initialize_vm0_volume(self, disk_size: str) -> None:
         if self.check_volume_exists("vm-0"):
@@ -198,10 +195,7 @@ class ZfsStorageBackend(StorageBackendBase):
                 else:
                     break
             else:
-                raise RuntimeError(
-                    f"Failed to see {vm_zvol} created after executing "
-                    "zfs clone command."
-                )
+                raise RuntimeError(f"Failed to see {vm_zvol} created after executing zfs clone command.")
 
             subprocess.run(["zfs", "snapshot", vm_snap], check=True)
 
@@ -260,9 +254,7 @@ class ZfsStorageBackend(StorageBackendBase):
         volume_path = os.path.join(self.zfs_tank_name, volume_name)
         try:
             log.info(f"Deleting zfs volume {volume_path}")
-            subprocess.check_output(
-                ["zfs", "destroy", "-Rfr", volume_path], stderr=subprocess.STDOUT
-            )
+            subprocess.check_output(["zfs", "destroy", "-Rfr", volume_path], stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError as exc:
             log.error(exc.stdout)
             raise Exception(f"Couldn't delete {volume_path}")
@@ -287,10 +279,7 @@ class Qcow2StorageBackend(StorageBackendBase):
                 stderr=subprocess.DEVNULL,
             )
         except subprocess.CalledProcessError:
-            raise RuntimeError(
-                "Failed to determine qemu-img version. "
-                "Make sure you have qemu-utils installed."
-            )
+            raise RuntimeError("Failed to determine qemu-img version. Make sure you have qemu-utils installed.")
 
     def initialize_vm0_volume(self, disk_size: str) -> None:
         try:
@@ -418,9 +407,7 @@ class LvmStorageBackend(StorageBackendBase):
     def check_tools(self) -> None:
         """Verify existence of lvm command utility"""
         try:
-            subprocess.run(
-                ["vgs", self.lvm_volume_group], check=True, stdout=subprocess.DEVNULL
-            )
+            subprocess.run(["vgs", self.lvm_volume_group], check=True, stdout=subprocess.DEVNULL)
         except subprocess.CalledProcessError:
             raise RuntimeError(
                 "Failed to execute vgs command"
@@ -446,9 +433,7 @@ class LvmStorageBackend(StorageBackendBase):
                 )
             except subprocess.CalledProcessError as exc:
                 if b"Failed to find logical volume" not in exc.output:
-                    raise RuntimeError(
-                        f"Failed to destroy logical volume {self.lvm_volume_group}/vm-0"
-                    )
+                    raise RuntimeError(f"Failed to destroy logical volume {self.lvm_volume_group}/vm-0")
         try:
             log.info("Creating new volume vm-0")
             subprocess.run(
@@ -501,9 +486,7 @@ class LvmStorageBackend(StorageBackendBase):
                 )
             except subprocess.CalledProcessError as exc:
                 log.debug(exc.output)
-                raise RuntimeError(
-                    f"Failed to discard previous logical volume {self.lvm_volume_group}/vm-{vm_id}"
-                )
+                raise RuntimeError(f"Failed to discard previous logical volume {self.lvm_volume_group}/vm-{vm_id}")
 
         try:
             subprocess.check_output(
@@ -574,9 +557,7 @@ class LvmStorageBackend(StorageBackendBase):
         if len(target_lvs) == 0:
             raise RuntimeError("Failed to find LV vm-0")
 
-        dt = datetime.datetime.strptime(
-            target_lvs[0]["lv_time"], "%Y-%m-%d %H:%M:%S %z"
-        )
+        dt = datetime.datetime.strptime(target_lvs[0]["lv_time"], "%Y-%m-%d %H:%M:%S %z")
         return int(dt.timestamp())
 
     def export_vm0(self, gzip_path: pathlib.Path) -> None:
