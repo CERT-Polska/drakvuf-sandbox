@@ -120,6 +120,18 @@ class ProcessTree:
                 next_process = process
         return next_process
 
+    def get_process_started_before(
+        self, pid: int, timestamp: float
+    ) -> Optional[Process]:
+        """
+        Get the most recent process with given PID that was started
+        not later than the given time. It may have exited before that time.
+        """
+        for process in reversed(self.processes):
+            if process.pid == pid and process.ts_from <= timestamp:
+                return process
+        return None
+
     def get_process(self, pid: int) -> Optional[Process]:
         """
         Get last seen active process with given PID.
