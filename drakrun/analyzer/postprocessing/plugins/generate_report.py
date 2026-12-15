@@ -19,14 +19,12 @@ def get_inject_info(analysis_dir: Path, process_tree: Optional[ProcessTree]) -> 
     status = inject.get("Status")
     if status == "Success":
         pid = inject.get("InjectedPid")
-        timestamp = inject.get("TimeStamp")
-        if pid and process_tree and timestamp:
-            # DRAKVUF starts its plugins before the injection since 341ba3d,
-            # so the injected process may be one created during the analysis
-            # and not one that was already running at the first event.
-            process = process_tree.get_process_started_before(pid, float(timestamp))
-        elif pid and process_tree:
-            process = process_tree.get_process_for_evtid(pid, 0)
+        if pid and process_tree:
+            # DRAKVUF starts its plugins before the injection, so the injected
+            # process is one created during the analysis.
+            process = process_tree.get_process_started_before(
+                pid, float(inject["TimeStamp"])
+            )
         else:
             process = None
         inject_info = {

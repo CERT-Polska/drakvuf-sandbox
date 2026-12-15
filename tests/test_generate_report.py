@@ -56,20 +56,8 @@ def _inject_info(tmp_path, procmon_entries, inject_ts="1000.500000"):
     return get_inject_info(tmp_path, process_tree), process_tree
 
 
-def test_injected_process_running_before_plugins_started(tmp_path):
-    # DRAKVUF before 341ba3d: the sample is injected first, plugins see it as running
-    info, tree = _inject_info(
-        tmp_path,
-        [
-            _running(700, 4, "explorer.exe"),
-            _running(SAMPLE_PID, 700, "sample.exe"),
-        ],
-    )
-    assert tree.processes[info["process"]].procname == "sample.exe"
-
-
 def test_injected_process_created_after_plugins_started(tmp_path):
-    # DRAKVUF since 341ba3d: plugins are started first and log the creation of the sample
+    # plugins are started before the injection and log the creation of the sample
     info, tree = _inject_info(
         tmp_path,
         [
