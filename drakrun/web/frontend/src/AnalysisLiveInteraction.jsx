@@ -1,12 +1,8 @@
 import { useCallback, useRef, useState } from "react";
 import RFB from "@novnc/novnc";
+import { getVncWebsocketUrl } from "./vncUrl.js";
 
-let VNC_HOSTNAME;
-if (import.meta.env.VITE_API_SERVER) {
-    VNC_HOSTNAME = new URL(import.meta.env.VITE_API_SERVER).hostname;
-} else {
-    VNC_HOSTNAME = window.location.hostname;
-}
+const VNC_BASE_URL = import.meta.env.VITE_API_SERVER || window.location.href;
 
 function connectVNC(url, password, canvas, onDisconnect) {
     return new Promise((resolve, reject) => {
@@ -84,7 +80,7 @@ export function AnalysisLiveInteraction({ vmId }) {
                     canvas.current.parentElement.getBoundingClientRect().width;
                 canvas.current.style.width = parentWidth + "px";
                 rfb.current = await connectVNC(
-                    `ws://${VNC_HOSTNAME}:${6400 + vmId}`,
+                    getVncWebsocketUrl(vmId, VNC_BASE_URL),
                     password,
                     canvas.current,
                     disconnect,
