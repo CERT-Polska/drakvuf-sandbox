@@ -97,9 +97,13 @@ Process tree contains all processes that appeared in the system during analysis.
 
 The process tree uses color coding to help you understand how and when each process was created:
 
-- **Gray** processes were already running before monitoring began. This includes the sample itself, since DRAKVUF starts observing *after* the process is launched.
+- **Gray** processes were already running before monitoring began.
 - **Standard (default-colored)** processes were created and fully executed during the monitoring window. They started and finished while the sandbox was actively watching.
 - **Blue (highlighted)** processes were started during the analysis but were still running when the monitoring ended. They may indicate long-running or persistent behavior
+
+The sample itself is not gray, since DRAKVUF starts observing *before* the process is launched. With DRAKVUF older than
+`341ba3d <https://github.com/tklengyel/drakvuf/commit/341ba3d7c11def7b9d92461ef2ab2f3edaa7caaf>`_ the observation starts
+*after* the launch, so the sample is gray there.
 
 .. image:: ../_static/process_hover.png
   :alt: Process tree - hover over process
