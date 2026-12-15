@@ -33,7 +33,7 @@ log = logging.getLogger(__name__)
 )
 @click.argument("cmd", nargs=-1, type=str)
 @check_root
-def drakshell(vm_id, cmd):
+def drakshell(vm_id: int, cmd: tuple[str, ...]):
     """
     Run drakshell session
     """
