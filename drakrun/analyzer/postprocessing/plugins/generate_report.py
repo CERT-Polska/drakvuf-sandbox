@@ -20,8 +20,6 @@ def get_inject_info(analysis_dir: Path, process_tree: Optional[ProcessTree]) -> 
     if status == "Success":
         pid = inject.get("InjectedPid")
         if pid and process_tree:
-            # DRAKVUF starts its plugins before the injection, so the injected
-            # process is one created during the analysis.
             process = process_tree.get_process_started_before(
                 pid, float(inject["TimeStamp"])
             )
