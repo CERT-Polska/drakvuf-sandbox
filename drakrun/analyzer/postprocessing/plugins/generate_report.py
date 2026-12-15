@@ -20,7 +20,9 @@ def get_inject_info(analysis_dir: Path, process_tree: Optional[ProcessTree]) -> 
     if status == "Success":
         pid = inject.get("InjectedPid")
         if pid and process_tree:
-            process = process_tree.get_process_for_evtid(pid, 0)
+            process = process_tree.get_process_started_before(
+                pid, float(inject["TimeStamp"])
+            )
         else:
             process = None
         inject_info = {
