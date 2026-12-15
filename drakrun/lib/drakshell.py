@@ -7,6 +7,7 @@ import socket
 import struct
 import sys
 import threading
+from collections.abc import Sequence
 import time
 
 import mslex
@@ -290,7 +291,7 @@ class Drakshell:
                 f"Drakshell is out of sync: got {status} instead of {RespCode.RESP_FINISH_START}"
             )
 
-    def _start_process(self, args, start_code: ReqCode):
+    def _start_process(self, args: str | Sequence[str], start_code: ReqCode) -> None:
         if type(args) is list or type(args) is tuple:
             args = mslex.join(args, for_cmd=False)
         cmdline = args.encode("utf-16le") + b"\0\0"
@@ -329,7 +330,13 @@ class Drakshell:
 
         self._start_process(args, start_code)
 
-    def run_interactive(self, args, stdin=None, stdout=sys.stdout, stderr=sys.stderr):
+    def run_interactive(
+        self,
+        args: str | Sequence[str],
+        stdin=None,
+        stdout=sys.stdout,
+        stderr=sys.stderr,
+    ) -> DrakshellInteractiveProcess:
         self._start_process(args, ReqCode.REQ_INTERACTIVE_EXECUTE)
         return DrakshellInteractiveProcess(self.channel, stdin, stdout, stderr)
 

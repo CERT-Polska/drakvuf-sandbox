@@ -136,7 +136,7 @@ def copy_file(src, dst):
     help="Provide a cmd.exe shell command instead of CreateProcess one",
 )
 @click.argument("cmd", nargs=-1, type=str)
-def exec_cmd(vm_id, wait, timeout, shell_cmd, cmd):
+def exec_cmd(vm_id: int, wait: bool, timeout: int, shell_cmd: bool, cmd: tuple[str, ...]):
     config = load_config()
     install_info = InstallInfo.load(INSTALL_INFO_PATH)
     vm = VirtualMachine(vm_id, install_info, config.network)
@@ -147,7 +147,7 @@ def exec_cmd(vm_id, wait, timeout, shell_cmd, cmd):
     vmi_info = VmiInfo.load(VMI_INFO_PATH)
     injector = Injector(vm.vm_name, vmi_info, VMI_KERNEL_PROFILE_PATH)
     if shell_cmd:
-        command = mslex.join(["cmd.exe", "/c", cmd], for_cmd=False)
+        command = mslex.join(["cmd.exe", "/c", *cmd], for_cmd=False)
     else:
         command = mslex.join(cmd, for_cmd=False)
 
