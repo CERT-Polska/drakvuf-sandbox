@@ -179,7 +179,7 @@ def analyze_file(
     options = metadata.options
 
     # Fails if the installed DRAKVUF engine is not supported
-    get_drakvuf_version()
+    get_drakvuf_version(config.drakrun.override_drakvuf_main_height)
     # ShellExecute is able to auto-elevate binary in case of ERROR_ELEVATION_REQUIRED
     # so it should be our first choice for binaries
     preferred_start_method: StartMethod = (

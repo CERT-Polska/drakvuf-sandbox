@@ -55,6 +55,10 @@ class DrakrunConfigSection(BaseModel):
     worker_hostname: Optional[str] = None
     # Don't pick 'shellexec' as the default start method for binaries
     no_shellexec: bool = False
+    # Main height of the DRAKVUF engine to use instead of the one it reports
+    # (also when it reports "unknown"). The minimum supported version is
+    # checked against it.
+    override_drakvuf_main_height: Optional[int] = Field(default=None, ge=1)
 
 
 class DrakrunDefaultsPresetSection(BaseModel):

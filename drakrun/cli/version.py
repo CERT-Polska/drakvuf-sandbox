@@ -2,6 +2,7 @@ import logging
 
 import click
 
+from drakrun.lib.config import load_config
 from drakrun.lib.version_detection import (
     DrakvufNotFound,
     UnsupportedDrakvufVersion,
@@ -16,9 +17,17 @@ log = logging.getLogger(__name__)
 @click.command("version", help="Show Drakvuf and Drakvuf Sandbox version information")
 def version():
     log.info("DRAKVUF Sandbox version: %s", __version__)
+    # The version is shown also without a valid config, only without its overrides
+    try:
+        drakrun_config = load_config().drakrun
+        main_height_override = drakrun_config.override_drakvuf_main_height
+    except Exception as e:
+        log.warning("Configuration not loaded, its overrides are not applied: %s", e)
+        main_height_override = None
+
     drakvuf_ok = True
     try:
-        drakvuf_version = get_drakvuf_version()
+        drakvuf_version = get_drakvuf_version(main_height_override)
     except DrakvufNotFound:
         drakvuf_ok = False
         log.warning("DRAKVUF engine binary ('drakvuf') was not found")
@@ -26,12 +35,22 @@ def version():
         drakvuf_ok = False
         log.warning("Installed DRAKVUF engine is not supported: %s", e)
     else:
+        detected_main_height = (
+            drakvuf_version.detected_main_height
+            if drakvuf_version.main_height_overridden
+            else drakvuf_version.main_height
+        )
         log.info(
-            "DRAKVUF version: %s-%d-%s",
+            "DRAKVUF version: %s-%s-%s",
             drakvuf_version.project_version,
-            drakvuf_version.main_height,
+            "unknown" if detected_main_height is None else detected_main_height,
             drakvuf_version.commit,
         )
+        if drakvuf_version.main_height_overridden:
+            log.info(
+                " - Main height: %d (override_drakvuf_main_height in config.toml)",
+                drakvuf_version.main_height,
+            )
         log.info(" - Debug build: %s", drakvuf_version.debug_build)
 
     xen_version = get_xen_version()

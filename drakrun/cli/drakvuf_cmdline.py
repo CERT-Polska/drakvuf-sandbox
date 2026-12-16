@@ -44,7 +44,7 @@ def drakvuf_cmdline(vm_id, cmd, method, working_dir):
 
     vm = VirtualMachine(vm_id, install_info, config.network)
     vmi_info = VmiInfo.load(VMI_INFO_PATH)
-    get_drakvuf_version()
+    get_drakvuf_version(config.drakrun.override_drakvuf_main_height)
     if cmd is not None:
         exec_parameters = make_exec_parameters(cmd, method, working_dir)
     else:
