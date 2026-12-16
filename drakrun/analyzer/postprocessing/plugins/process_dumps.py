@@ -3,7 +3,7 @@ import os
 import shutil
 import zipfile
 from collections import defaultdict
-from typing import Any, Dict, Optional
+from typing import Any
 
 from drakrun.lib.paths import DUMPS_DIR, DUMPS_ZIP
 
@@ -18,7 +18,7 @@ def process_dumps(context: PostprocessContext) -> None:
     process_tree = context.process_tree
     memdump_config = context.config.memdump
 
-    def parse_memdump(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def parse_memdump(data: dict[str, Any]) -> dict[str, Any] | None:
         event_uid = int(data["EventUID"], 16)
         pid = data["PID"]
         process = process_tree.get_process_for_evtid(pid, event_uid)
@@ -50,9 +50,7 @@ def process_dumps(context: PostprocessContext) -> None:
     # First, we're pre-filtering single dumps
     for idx, entry in enumerate(memdump_log):
         dump_file = dumps_path / entry["filename"]
-        metadata_file = (
-            dumps_path / f"memdump.{str(entry['index']).rjust(6, '0')}.metadata"
-        )
+        metadata_file = dumps_path / f"memdump.{str(entry['index']).rjust(6, '0')}.metadata"
         if not dump_file.exists():
             logger.warning(f"{dump_file} does not exist")
             continue
@@ -63,11 +61,7 @@ def process_dumps(context: PostprocessContext) -> None:
             filtered_out_count += 1
             continue
         dump_size = entry["size"]
-        if not (
-            memdump_config.min_single_dump_size
-            <= dump_size
-            <= memdump_config.max_single_dump_size
-        ):
+        if not (memdump_config.min_single_dump_size <= dump_size <= memdump_config.max_single_dump_size):
             filtered_out_count += 1
             continue
         region = (entry["process"].pid, entry["address"])
@@ -144,11 +138,7 @@ def process_dumps(context: PostprocessContext) -> None:
                 {
                     "process_seqid": process_seqid,
                     "dumps": [
-                        {
-                            k: v
-                            for k, v in dump.items()
-                            if k not in ["process", "dump_file", "occurrence_index"]
-                        }
+                        {k: v for k, v in dump.items() if k not in ["process", "dump_file", "occurrence_index"]}
                         for dump in dumps_per_process[process_seqid]
                     ],
                 }

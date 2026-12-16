@@ -40,9 +40,7 @@ def extract_dll_profile(injector: Injector, dll: DLL):
         raise RuntimeError(f"Injector failed with {proc.stderr}")
 
     codeview_data = pe_codeview_data(local_dll_path)
-    pdb_filepath = vmi_fetch_pdb(
-        codeview_data["filename"], codeview_data["symstore_hash"]
-    )
+    pdb_filepath = vmi_fetch_pdb(codeview_data["filename"], codeview_data["symstore_hash"])
     profile = make_pdb_profile(
         pdb_filepath,
         dll_origin_path=guest_dll_path,
@@ -65,9 +63,7 @@ def create_vmi_info(vm: VirtualMachine, with_drakshell: bool = True) -> VmiInfo:
     VMI_KERNEL_PROFILE_PATH.write_text(json.dumps(kernel_profile, indent=4))
 
     vmi_offsets = extract_vmi_offsets(vm.vm_name, VMI_KERNEL_PROFILE_PATH)
-    explorer_pid = extract_explorer_pid(
-        vm.vm_name, VMI_KERNEL_PROFILE_PATH, vmi_offsets
-    )
+    explorer_pid = extract_explorer_pid(vm.vm_name, VMI_KERNEL_PROFILE_PATH, vmi_offsets)
     vmi_info = VmiInfo(vmi_offsets, inject_pid=explorer_pid)
     if with_drakshell:
         injector = Injector(vm.vm_name, vmi_info, VMI_KERNEL_PROFILE_PATH.as_posix())
@@ -81,13 +77,14 @@ def create_vmi_info(vm: VirtualMachine, with_drakshell: bool = True) -> VmiInfo:
                 log.warning("Failed to install drakshell on the VM", exc_info=e)
                 if try_no < 4:
                     log.warning(
-                        f"Another try ({try_no+2}/5) in 5 seconds... You can try connecting to the VM using VNC and moving "
-                        f"mouse over the desktop while we're trying to setup the drakshell."
+                        f"Another try ({try_no + 2}/5) in 5 seconds... You can try connecting to the VM using VNC "
+                        f"and moving mouse over the desktop while we're trying to setup the drakshell."
                     )
                     time.sleep(5)
                 else:
                     log.warning(
-                        "I surrender, drakshell will be inactive. I hope you won't have problems with profile generation."
+                        "I surrender, drakshell will be inactive. "
+                        "I hope you won't have problems with profile generation."
                     )
 
     VMI_INFO_PATH.write_text(vmi_info.to_json(indent=4))
@@ -106,4 +103,4 @@ def create_vmi_json_profile(vm: VirtualMachine, vmi_info: VmiInfo):
         try:
             extract_dll_profile(injector, dll)
         except Exception:
-            logging.exception(f"Failed to get profile for {dll.path}")
+            log.exception(f"Failed to get profile for {dll.path}")

@@ -2,7 +2,7 @@ import json
 import logging
 import pathlib
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, TextIO
+from typing import Any, Optional, TextIO
 
 import mslex
 
@@ -15,21 +15,21 @@ class Process:
     pid: int
     ppid: int  # This PPID may not be real and may not be an active process
     ts_from: float
-    ts_to: Optional[float]
-    evtid_from: Optional[int]
-    evtid_to: Optional[int]
-    exit_code: Optional[int]
-    exit_code_str: Optional[str]
-    killed_by: Optional[int]
+    ts_to: float | None
+    evtid_from: int | None
+    evtid_to: int | None
+    exit_code: int | None
+    exit_code_str: str | None
+    killed_by: int | None
     procname: str
-    args: List[str]
+    args: list[str]
     parent: Optional["Process"] = None
-    children: List["Process"] = field(default_factory=list)
+    children: list["Process"] = field(default_factory=list)
 
     def __str__(self) -> str:
         return f"{pathlib.PureWindowsPath(self.procname).name}(pid={self.pid}, seq={self.seqid}) {self.args}"
 
-    def as_dict(self) -> Dict[str, Any]:
+    def as_dict(self) -> dict[str, Any]:
         return {
             "seqid": self.seqid,
             "pid": self.pid,
@@ -55,17 +55,17 @@ class Process:
 
 class ProcessTree:
     def __init__(self):
-        self.processes: List[Process] = []
+        self.processes: list[Process] = []
 
     def add_process(
         self,
         pid: int,
         ppid: int,
-        evtid_from: Optional[int],
+        evtid_from: int | None,
         ts_from: float,
         procname: str,
-        parent: Optional[Process],
-        args: Optional[List[str]] = None,
+        parent: Process | None,
+        args: list[str] | None = None,
     ) -> Process:
         """
         Add a new process to tree, assign sequential id and return Process object
@@ -97,32 +97,29 @@ class ProcessTree:
             parent.children.append(process)
         return process
 
-    def get_process_for_evtid(self, pid: int, evtid: int) -> Optional[Process]:
+    def get_process_for_evtid(self, pid: int, evtid: int) -> Process | None:
         for process in self.processes:
-            if process.pid == pid:
-                if evtid >= process.evtid_from and (
-                    (not process.evtid_to) or evtid <= process.evtid_to
-                ):
-                    return process
+            if (
+                process.pid == pid
+                and evtid >= process.evtid_from
+                and ((not process.evtid_to) or evtid <= process.evtid_to)
+            ):
+                return process
         return None
 
-    def get_next_process_for_evtid(self, pid: int, evtid: int) -> Optional[Process]:
-        next_process: Optional[Process] = None
+    def get_next_process_for_evtid(self, pid: int, evtid: int) -> Process | None:
+        next_process: Process | None = None
         for process in self.processes:
             if (
                 process.pid == pid
                 and process.evtid_from is not None
                 and process.evtid_from > evtid
-                and (
-                    next_process is None or process.evtid_from < next_process.evtid_from
-                )
+                and (next_process is None or process.evtid_from < next_process.evtid_from)
             ):
                 next_process = process
         return next_process
 
-    def get_process_started_before(
-        self, pid: int, timestamp: float
-    ) -> Optional[Process]:
+    def get_process_started_before(self, pid: int, timestamp: float) -> Process | None:
         """
         Get the most recent process with given PID that was started
         not later than the given time. It may have exited before that time.
@@ -132,7 +129,7 @@ class ProcessTree:
                 return process
         return None
 
-    def get_process(self, pid: int) -> Optional[Process]:
+    def get_process(self, pid: int) -> Process | None:
         """
         Get last seen active process with given PID.
         """
@@ -141,7 +138,7 @@ class ProcessTree:
                 return process
         return None
 
-    def get_process_by_pid_ppid(self, pid: int, ppid: int) -> Optional[Process]:
+    def get_process_by_pid_ppid(self, pid: int, ppid: int) -> Process | None:
         for process in reversed(self.processes):
             if process.pid == pid and process.ppid == ppid:
                 return process
@@ -157,8 +154,8 @@ class ProcessTree:
         subtrees = [print_tree_rec(0, r) for r in roots]
         return "\n".join(subtrees)
 
-    def as_dict(self) -> List[Dict[str, Any]]:
-        def tree_as_dict(root) -> Dict[str, Any]:
+    def as_dict(self) -> list[dict[str, Any]]:
+        def tree_as_dict(root) -> dict[str, Any]:
             subtrees = [tree_as_dict(c) for c in root.children]
             return {
                 **root.as_dict(),
@@ -170,7 +167,7 @@ class ProcessTree:
         return root_subtrees
 
 
-def parse_running_process_entry(pstree: ProcessTree, entry: Dict[str, Any]) -> None:
+def parse_running_process_entry(pstree: ProcessTree, entry: dict[str, Any]) -> None:
     # We assume here that running processes are enumerated in order of creation
     # (created by appending new entries to the end of EPROCESS linked list)
     parent = pstree.get_process(entry["PPID"])
@@ -189,16 +186,14 @@ def split_commandline(cmdline: str) -> [str]:
     cmdline = cmdline.encode().decode("unicode_escape")
     try:
         return mslex.split(cmdline, check=False, like_cmd=False)
-    except Exception:
+    except Exception:  # noqa: BLE001 - fall back to raw commandline if mslex fails
         # If we fail to parse cmdline, wrap it into list, so we don't
         # lose any information.
         logger.info("Failed to convert commandline to args")
         return [cmdline]
 
 
-def parse_nt_create_user_process_entry(
-    pstree: ProcessTree, entry: Dict[str, Any]
-) -> None:
+def parse_nt_create_user_process_entry(pstree: ProcessTree, entry: dict[str, Any]) -> None:
     # NtCreateUserProcess method is used to create processes from Vista+.
     if int(entry["Status"], 16) != 0:
         # Ignore unsuccessful entries.
@@ -224,9 +219,7 @@ def parse_nt_create_user_process_entry(
     )
 
 
-def parse_nt_create_process_ex_entry(
-    pstree: ProcessTree, entry: Dict[str, Any]
-) -> None:
+def parse_nt_create_process_ex_entry(pstree: ProcessTree, entry: dict[str, Any]) -> None:
     # NtCreateProcessEx method was used to create processes up to Windows XP.
     if int(entry["Status"], 16) != 0:
         # Ignore unsuccessful entries.
@@ -250,9 +243,7 @@ def parse_nt_create_process_ex_entry(
     )
 
 
-def parse_mm_clean_process_address_space_entry(
-    pstree: ProcessTree, entry: Dict[str, Any]
-) -> None:
+def parse_mm_clean_process_address_space_entry(pstree: ProcessTree, entry: dict[str, Any]) -> None:
     pid = entry["ExitPid"]
     evtid = int(entry["EventUID"], 16)
     p = pstree.get_process(pid)
@@ -263,7 +254,7 @@ def parse_mm_clean_process_address_space_entry(
     p.evtid_to = evtid
 
 
-def parse_mm_terminate_process(pstree: ProcessTree, entry: Dict[str, Any]):
+def parse_mm_terminate_process(pstree: ProcessTree, entry: dict[str, Any]):
     pid = entry["ExitPid"]
     killer_pid = None
     if pid == 0:
@@ -273,22 +264,18 @@ def parse_mm_terminate_process(pstree: ProcessTree, entry: Dict[str, Any]):
         killer_pid = entry["PID"]
     p = pstree.get_process(pid)
     if p is None:
-        logger.warning(
-            f"Process not found at the process termination request (PID: {pid})"
-        )
+        logger.warning(f"Process not found at the process termination request (PID: {pid})")
         return
     if killer_pid is not None:
         killer = pstree.get_process(killer_pid)
         if killer is None:
-            logger.warning(
-                f"Process not found at the NtTerminateProcess call time (PID: {killer_pid})"
-            )
+            logger.warning(f"Process not found at the NtTerminateProcess call time (PID: {killer_pid})")
         p.killed_by = killer.seqid
     p.exit_code = int(entry["ExitStatus"], 16)
     p.exit_code_str = entry["ExitStatusStr"]
 
 
-def parse_unknown_process_entry(pstree: ProcessTree, entry: Dict[str, Any]) -> None:
+def parse_unknown_process_entry(pstree: ProcessTree, entry: dict[str, Any]) -> None:
     process_pid = entry.get("PID")
     process_ppid = entry.get("PPID")
     parent = pstree.get_process(process_ppid)
@@ -339,9 +326,7 @@ def tree_from_log(file: TextIO) -> ProcessTree:
                     ppid = entry["PPID"]
                     process = pstree.get_process(pid)
                     if process is None:
-                        logger.warning(
-                            f"Found log for process not yet in process tree: {entry}"
-                        )
+                        logger.warning(f"Found log for process not yet in process tree: {entry}")
                         parse_unknown_process_entry(pstree, entry)
                     elif process.ts_to is None and process.ppid != ppid:
                         # Found elevated process: rebind to another parent
@@ -351,21 +336,19 @@ def tree_from_log(file: TextIO) -> ProcessTree:
         except json.JSONDecodeError as e:
             logger.warning(f"Line cannot be parsed as JSON\n{e}")
             continue
-        except Exception as e:
+        except Exception:
             logger.warning(f"Failed to process {entry}")
-            raise e
+            raise
     return pstree
 
 
-def tree_from_dict(tree_dict: List[Dict[str, Any]]) -> ProcessTree:
+def tree_from_dict(tree_dict: list[dict[str, Any]]) -> ProcessTree:
     """
     Parses ProcessTree.as_dict result back to ProcessTree object.
     """
     process_tree = ProcessTree()
 
-    def parse_children(
-        children: List[Dict[str, Any]], parent: Optional[Process] = None
-    ):
+    def parse_children(children: list[dict[str, Any]], parent: Process | None = None):
         for entry in children:
             process = Process(
                 seqid=entry["seqid"],

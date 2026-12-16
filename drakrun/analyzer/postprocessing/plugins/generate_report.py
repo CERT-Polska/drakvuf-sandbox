@@ -1,6 +1,5 @@
 import logging
 from pathlib import Path
-from typing import Dict, Optional
 
 import msgspec
 
@@ -10,7 +9,7 @@ from .plugin_base import PostprocessContext
 logger = logging.getLogger(__name__)
 
 
-def get_inject_info(analysis_dir: Path, process_tree: Optional[ProcessTree]) -> Dict:
+def get_inject_info(analysis_dir: Path, process_tree: ProcessTree | None) -> dict:
     inject_file = analysis_dir / "inject.log"
     if not inject_file.exists():
         return {}
@@ -20,9 +19,7 @@ def get_inject_info(analysis_dir: Path, process_tree: Optional[ProcessTree]) -> 
     if status == "Success":
         pid = inject.get("InjectedPid")
         if pid and process_tree:
-            process = process_tree.get_process_started_before(
-                pid, float(inject["TimeStamp"])
-            )
+            process = process_tree.get_process_started_before(pid, float(inject["TimeStamp"]))
         else:
             process = None
         inject_info = {

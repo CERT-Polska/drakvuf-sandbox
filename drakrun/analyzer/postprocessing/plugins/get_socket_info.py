@@ -1,5 +1,4 @@
 from collections import defaultdict
-from typing import Optional
 
 from .parse_utils import parse_log
 from .plugin_base import PostprocessContext
@@ -9,7 +8,7 @@ def get_socket_info(context: PostprocessContext) -> None:
     analysis_dir = context.analysis_dir
     process_tree = context.process_tree
 
-    def filter_socketmon(data: dict) -> Optional[dict]:
+    def filter_socketmon(data: dict) -> dict | None:
         event_uid = int(data["EventUID"], 16)
         pid = data["PID"]
         process = process_tree.get_process_for_evtid(pid, event_uid)
@@ -74,8 +73,7 @@ def get_socket_info(context: PostprocessContext) -> None:
                 ), processes in connections.items()
             ],
             "dns_queries": [
-                {"domain": domain, "process_seqids": list(processes)}
-                for domain, processes in dns_queries.items()
+                {"domain": domain, "process_seqids": list(processes)} for domain, processes in dns_queries.items()
             ],
         }
     )

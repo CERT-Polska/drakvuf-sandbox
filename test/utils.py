@@ -1,15 +1,17 @@
 import io
 import logging
 
+logger = logging.getLogger(__name__)
+
 
 def apt_install(c, packages):
     deps = " ".join(packages)
-    logging.info(f"Installing {packages} with apt")
+    logger.info(f"Installing {packages} with apt")
     c.run(f"DEBIAN_FRONTEND=noninteractive apt-get install -y {deps}", in_stream=False)
 
 
 def dpkg_install(c, deb_file):
-    logging.info(f"Installing {deb_file} with dpkg")
+    logger.info(f"Installing {deb_file} with dpkg")
     c.run(f"DEBIAN_FRONTEND=noninteractive dpkg -i {deb_file}", in_stream=False)
 
 
@@ -25,7 +27,7 @@ def get_hypervisor_type(c):
 
 def get_service_info(c, service):
     lines = c.run(f"systemctl show {service}", hide="out").stdout.splitlines()
-    return dict(map(lambda l: l.split("=", maxsplit=1), lines))
+    return dict(map(lambda line: line.split("=", maxsplit=1), lines))
 
 
 class Drakcore:
@@ -40,7 +42,7 @@ class Drakcore:
         return self.session.post(f"{self.host}{endpoint}", *args, **kwargs)
 
     def upload(self, sample, timeout):
-        response = self.post(f"upload", files={"file": sample}, data={"timeout": timeout})
+        response = self.post("upload", files={"file": sample}, data={"timeout": timeout})
         response.raise_for_status()
         return response.json()["task_uid"]
 

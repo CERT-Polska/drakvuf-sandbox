@@ -1,5 +1,5 @@
 import pathlib
-from typing import Any, Dict, List, Literal, Optional, Union
+from typing import Any, Literal
 
 from pydantic import BaseModel
 
@@ -10,55 +10,51 @@ StartMethod = Literal["createproc", "shellexec", "runas"]
 
 class AnalysisOptions(BaseModel):
     # Host sample path (local filesystem or None when using S3)
-    host_sample_path: Optional[pathlib.Path] = None
+    host_sample_path: pathlib.Path | None = None
     # Filename of the uploaded sample (archive name for archives, executable for normal files)
-    sample_filename: Optional[str] = None
+    sample_filename: str | None = None
     # Guest VM: entry path inside archive (e.g., "setup/setup.exe")
-    guest_archive_entry_path: Optional[str] = None
+    guest_archive_entry_path: str | None = None
     # Target directory on guest VM (where files will be placed)
-    guest_target_directory: pathlib.PureWindowsPath = pathlib.PureWindowsPath(
-        "%USERPROFILE%\\Desktop\\"
-    )
+    guest_target_directory: pathlib.PureWindowsPath = pathlib.PureWindowsPath("%USERPROFILE%\\Desktop\\")
     # Working directory set for the sample during execution
     # Default is resolved guest_target_directory
-    guest_working_directory: Optional[pathlib.PureWindowsPath] = None
+    guest_working_directory: pathlib.PureWindowsPath | None = None
     # Start command to run on the VM
-    start_command: Optional[Union[List[str], str]] = None
+    start_command: list[str] | str | None = None
     # Start method to run start command
-    start_method: Optional[StartMethod] = None
+    start_method: StartMethod | None = None
     # Preset of defaults to be used for analysis
-    preset: Optional[str] = None
+    preset: str | None = None
     # Plugins to enable
-    plugins: List[str]
+    plugins: list[str]
     # Alternative hooks list for apimon
-    apimon_hooks_path: Optional[pathlib.Path] = None
+    apimon_hooks_path: pathlib.Path | None = None
     # Alternative syscall list for apimon
-    syscall_hooks_path: Optional[pathlib.Path] = None
+    syscall_hooks_path: pathlib.Path | None = None
     # Analysis timeout
-    timeout: Optional[int] = None
+    timeout: int | None = None
     # Job timeout leeway for worker
-    job_timeout_leeway: Optional[int] = None
+    job_timeout_leeway: int | None = None
     # networking: Enable Internet access
     net_enable: bool
     # extra arguments for Drakvuf command line
-    extra_drakvuf_args: Optional[Dict[str, Any]] = None
+    extra_drakvuf_args: dict[str, Any] | None = None
     # extra directories to create in output dir
-    extra_output_subdirs: Optional[List[str]] = None
+    extra_output_subdirs: list[str] | None = None
     # Don't restore/destroy the VM
-    no_vm_restore: Optional[bool] = None
+    no_vm_restore: bool | None = None
     # Don't run a post-restore script
-    no_post_restore: Optional[bool] = None
+    no_post_restore: bool | None = None
     # Don't make screenshots during analysis
-    no_screenshotter: Optional[bool] = None
+    no_screenshotter: bool | None = None
     # If .zip archive is passed, extract it before analysis
-    extract_archive: Optional[bool] = None
+    extract_archive: bool | None = None
     # Archive password for 'extract_archive' function
-    archive_password: Optional[str] = None
+    archive_password: str | None = None
 
     @staticmethod
-    def _apply_defaults(
-        config: DrakrunConfig, options: Dict[str, Any]
-    ) -> Dict[str, Any]:
+    def _apply_defaults(config: DrakrunConfig, options: dict[str, Any]) -> dict[str, Any]:
         defaults = config.get_drakrun_defaults(options.get("preset"))
         if not config.network.net_enable:
             # If network access is globally disabled, enforce net_enable=False
@@ -73,14 +69,9 @@ class AnalysisOptions(BaseModel):
         return {
             **options,
             **{
-                key: (
-                    options.get(key)
-                    if options.get(key) is not None
-                    else defaults_dict[key]
-                )
-                for key in defaults_dict.keys()
+                key: (options.get(key) if options.get(key) is not None else defaults_dict[key]) for key in defaults_dict
             },
-            **dict(net_enable=net_enable),
+            "net_enable": net_enable,
         }
 
     @classmethod

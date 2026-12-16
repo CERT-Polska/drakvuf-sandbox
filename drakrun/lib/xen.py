@@ -1,12 +1,11 @@
 import logging
 import subprocess
-from typing import Dict, Optional
 
 log = logging.getLogger(__name__)
 
 
 def xen_is_vm_running(vm_name: str) -> bool:
-    result = subprocess.run(["xl", "list", vm_name], capture_output=True)
+    result = subprocess.run(["xl", "list", vm_name], capture_output=True, check=False)
     if result.returncode == 0:
         return True
     elif b"is an invalid domain identifier" in result.stderr:
@@ -19,7 +18,7 @@ def xen_create_vm(
     vm_name: str,
     config_path: str,
     pause: bool = False,
-    timeout: Optional[float] = None,
+    timeout: float | None = None,
 ) -> None:
     try:
         subprocess.run(
@@ -33,7 +32,7 @@ def xen_create_vm(
         raise RuntimeError(f"Failed to launch VM {vm_name} within {timeout} seconds")
 
 
-def xen_unpause_vm(vm_name: str, timeout: Optional[float] = None) -> None:
+def xen_unpause_vm(vm_name: str, timeout: float | None = None) -> None:
     try:
         subprocess.run(["xl", "unpause", vm_name], check=True, timeout=timeout)
     except subprocess.CalledProcessError:
@@ -83,7 +82,7 @@ def xen_get_domid(vm_name: str) -> int:
     return int(output.strip())
 
 
-def parse_xen_commandline(xen_commandline: str) -> Dict[str, str]:
+def parse_xen_commandline(xen_commandline: str) -> dict[str, str]:
     opts = xen_commandline.split(" ")
     elements = {}
     for opt in opts:
@@ -99,7 +98,7 @@ def parse_xen_commandline(xen_commandline: str) -> Dict[str, str]:
     return elements
 
 
-def get_xen_info() -> Dict[str, str]:
+def get_xen_info() -> dict[str, str]:
     xl_info_out = subprocess.check_output(["xl", "info"], text=True)
     xl_info_lines = xl_info_out.strip().split("\n")
 

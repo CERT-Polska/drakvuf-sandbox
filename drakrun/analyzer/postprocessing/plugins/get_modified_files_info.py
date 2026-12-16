@@ -1,6 +1,5 @@
 import pathlib
 from collections import defaultdict
-from typing import Optional
 
 from .parse_utils import parse_log
 from .plugin_base import PostprocessContext
@@ -34,7 +33,7 @@ def get_modified_files_info(context: PostprocessContext) -> None:
     analysis_dir = context.analysis_dir
     process_tree = context.process_tree
 
-    def filter_modified_files(data: dict) -> Optional[dict]:
+    def filter_modified_files(data: dict) -> dict | None:
         if data.get("Method") == "NtSetInformationFile":
             if not is_delete_disposition(data):
                 return None
@@ -42,8 +41,7 @@ def get_modified_files_info(context: PostprocessContext) -> None:
         elif data.get("Method") in ["NtCreateFile", "NtOpenFile"]:
             desired_access = data.get("DesiredAccess").split(" | ")
             if not any(
-                access
-                in ["GENERIC_WRITE", "FILE_WRITE_DATA", "FILE_APPEND_DATA", "DELETE"]
+                access in ["GENERIC_WRITE", "FILE_WRITE_DATA", "FILE_APPEND_DATA", "DELETE"]
                 for access in desired_access
             ):
                 return None
@@ -70,19 +68,16 @@ def get_modified_files_info(context: PostprocessContext) -> None:
             "method": method,
         }
 
-    modified_files_log = parse_log(
-        analysis_dir / "filetracer.log", filter_modified_files
-    )
+    modified_files_log = parse_log(analysis_dir / "filetracer.log", filter_modified_files)
 
     opened_files = {}
     modified_files = defaultdict(set)
     deleted_files = defaultdict(set)
 
-    def report_name(filename: str) -> Optional[str]:
+    def report_name(filename: str) -> str | None:
         if filename.lower().startswith("\\??\\c:\\windows\\prefetch"):
             return None
-        if filename.startswith("\\??\\"):
-            filename = filename[len("\\??\\") :]
+        filename = filename.removeprefix("\\??\\")
         return filename
 
     for data in modified_files_log:
@@ -108,14 +103,14 @@ def get_modified_files_info(context: PostprocessContext) -> None:
             "modified_files": [
                 {
                     "filename": filename,
-                    "process_seqids": sorted(list(modified_files[filename])),
+                    "process_seqids": sorted(modified_files[filename]),
                 }
                 for filename in sorted(modified_files.keys())
             ],
             "deleted_files": [
                 {
                     "filename": filename,
-                    "process_seqids": sorted(list(deleted_files[filename])),
+                    "process_seqids": sorted(deleted_files[filename]),
                 }
                 for filename in sorted(deleted_files.keys())
             ],

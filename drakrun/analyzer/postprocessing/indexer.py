@@ -1,7 +1,7 @@
 import logging
 import pathlib
 from collections import defaultdict
-from typing import BinaryIO, List, Optional
+from typing import BinaryIO
 
 import msgpack
 import msgspec
@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 def index_log_file(
     log_file: pathlib.Path,
     process_tree: ProcessTree,
-    key: str = None,
+    key: str | None = None,
 ):
     index = defaultdict(lambda: {"blocks": [], "values": [], "mapping": []})
     processes = {}
@@ -34,16 +34,12 @@ def index_log_file(
                     continue
                 event_id = int(event_id, 16)
 
-                if (pid not in processes) or (
-                    processes[pid].evtid_to and processes[pid].evtid_to < event_id
-                ):
+                if (pid not in processes) or (processes[pid].evtid_to and processes[pid].evtid_to < event_id):
                     process = process_tree.get_process_for_evtid(pid, event_id)
                     if not process:
                         process = process_tree.get_next_process_for_evtid(pid, event_id)
                     if not process:
-                        raise RuntimeError(
-                            f"No process found for event. Bug? (PID={pid} EventUID={event_id})"
-                        )
+                        raise RuntimeError(f"No process found for event. Bug? (PID={pid} EventUID={event_id})")
                     processes[pid] = process
                 else:
                     process = processes[pid]
@@ -60,9 +56,7 @@ def index_log_file(
                 if (
                     index_entry["blocks"]
                     and data_start == index_entry["blocks"][-1][1]
-                    and (
-                        value_index is None or index_entry["mapping"][-1] == value_index
-                    )
+                    and (value_index is None or index_entry["mapping"][-1] == value_index)
                 ):
                     # If adjacent blocks belong to the same mapping
                     index_entry["blocks"][-1][1] = f.tell()
@@ -76,7 +70,7 @@ def index_log_file(
 
 
 def build_log_index(analysis_dir: pathlib.Path, process_tree: ProcessTree) -> bytes:
-    log_index = [dict() for _ in range(len(process_tree.processes))]
+    log_index = [{} for _ in range(len(process_tree.processes))]
     for log_file_path in analysis_dir.glob("*.log"):
         plugin_name = log_file_path.stem
         if plugin_name in ["drakrun", "drakvuf_stderr", "parse_errors"]:
@@ -86,12 +80,12 @@ def build_log_index(analysis_dir: pathlib.Path, process_tree: ProcessTree) -> by
             process_tree,
             key="Method",
         )
-        for proc_seqid in index.keys():
+        for proc_seqid in index:
             log_index[proc_seqid][plugin_name] = index[proc_seqid]
 
     serialized_indexes = []
     serialized_indexes_current = 0
-    index_toc = [dict() for _ in range(len(process_tree.processes))]
+    index_toc = [{} for _ in range(len(process_tree.processes))]
     for proc_seqid, proc_log_index in enumerate(log_index):
         for plugin_name, plugin_index in proc_log_index.items():
             serialized_index = msgpack.packb(plugin_index)
@@ -127,9 +121,9 @@ def get_log_index_for_process(index_file: BinaryIO, seqid: int, plugin_name: str
 
 def scattered_read_file(
     log_file: BinaryIO,
-    offsets: List[List[int]],
+    offsets: list[list[int]],
     skip: int = 0,
-    length: Optional[int] = None,
+    length: int | None = None,
 ):
     bytes_scanned = 0
     bytes_read = 0

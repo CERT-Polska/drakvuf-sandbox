@@ -51,21 +51,19 @@ def drakshell(vm_id, cmd):
     try:
         drakshell.connect()
         connected = True
-    except Exception as e:
-        log.warning(f"Failed to connect to drakshell: {str(e)}")
+    except Exception as e:  # noqa: BLE001 - connection probing can fail for many reasons
+        log.warning(f"Failed to connect to drakshell: {e!s}")
 
     if not connected:
         log.info("Injecting drakshell...")
-        drakshell_path = (
-            (PACKAGE_TOOLS_PATH / "drakshell" / "drakshell").resolve().as_posix()
-        )
+        drakshell_path = (PACKAGE_TOOLS_PATH / "drakshell" / "drakshell").resolve().as_posix()
         injector.inject_shellcode(drakshell_path)
         log.info("Injected. Trying to connect.")
         time.sleep(1)
         drakshell.connect()
 
     info = drakshell.get_info()
-    log.info(f"Drakshell active on: {str(info)}")
+    log.info(f"Drakshell active on: {info!s}")
 
     process = drakshell.run_interactive(cmd, sys.stdin, sys.stdout, sys.stderr)
     exit_code = process.join()

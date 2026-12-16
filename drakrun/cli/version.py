@@ -24,20 +24,18 @@ def version():
         drakvuf_version.build,
     )
     log.info(" - Debug build: %s", drakvuf_version.debug_build)
-    log.info(
-        " - ShellExecute verb support: %s", drakvuf_version.supports_shellexec_verb
-    )
+    log.info(" - ShellExecute verb support: %s", drakvuf_version.supports_shellexec_verb)
     log.info(" - 64-bit clr.dll profile support: %s", drakvuf_version.supports_clr64)
 
     xen_version = get_xen_version()
     log.info(
         "Xen version: %s",
-        "%d.%d" % xen_version if xen_version else "unknown (xl info failed)",
+        f"{xen_version[0]}.{xen_version[1]}" if xen_version else "unknown (xl info failed)",
     )
     warn_about_xl_cfg_template()
 
     if not is_drakvuf_supported(drakvuf_version):
         log.warning(
             "Current DRAKVUF version is not supported. Minimum supported version is %d.%d",
-            *MINIMUM_SUPPORTED_DRAKVUF_VERSION[0]
+            *MINIMUM_SUPPORTED_DRAKVUF_VERSION[0],
         )

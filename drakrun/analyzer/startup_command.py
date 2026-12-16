@@ -3,7 +3,7 @@ import pathlib
 import random
 import string
 import unicodedata
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 import mslex
 from pathvalidate import Platform, is_valid_filename
@@ -21,15 +21,11 @@ def random_filename() -> str:
 def get_sample_filename_from_host_path(host_path: pathlib.Path) -> str:
     name, extension = host_path.name, host_path.suffix
     if extension is None:
-        raise ValueError(
-            "Sample path must have extension if target filename is not provided"
-        )
+        raise ValueError("Sample path must have extension if target filename is not provided")
     extension = extension[1:].lower()
     # Normalize/remove Unicode characters as current version of Drakvuf
     # isn't really good at handling them in logs
-    file_name = (
-        unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
-    )
+    file_name = unicodedata.normalize("NFKD", name).encode("ascii", "ignore").decode("ascii")
     if file_name and is_valid_filename(file_name, platform=Platform.UNIVERSAL):
         return file_name
     else:
@@ -37,9 +33,7 @@ def get_sample_filename_from_host_path(host_path: pathlib.Path) -> str:
         return random_filename() + f".{extension}"
 
 
-def get_startup_method_and_argv(
-    target_path: str, preferred_method: StartMethod
-) -> tuple[StartMethod, list[str]]:
+def get_startup_method_and_argv(target_path: str, preferred_method: StartMethod) -> tuple[StartMethod, list[str]]:
     extension = target_path.rsplit(".", 1)[-1].lower()
     if extension == "dll":
         return "createproc", ["rundll32", target_path]
@@ -66,15 +60,15 @@ def get_startup_method_and_argv(
 class ExecParameters(NamedTuple):
     start_method: StartMethod
     command: str
-    shellexec_args: Optional[str]
+    shellexec_args: str | None
     full_command: str
-    working_dir: Optional[str]
+    working_dir: str | None
 
 
 def make_exec_parameters(
     start_command: list[str] | str,
     start_method: StartMethod,
-    working_dir: Optional[str],
+    working_dir: str | None,
     shellexec_supported: bool,
 ) -> ExecParameters:
     shellexec_args = None

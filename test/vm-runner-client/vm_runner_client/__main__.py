@@ -3,10 +3,9 @@ import sys
 
 from .client import DrakvufVM
 
-
 parser = argparse.ArgumentParser("CLI client for vm-runner")
-parser.add_argument('command', choices=['suspend', 'destroy'])
-parser.add_argument('identity', default=None, nargs="?")
+parser.add_argument("command", choices=["suspend", "destroy"])
+parser.add_argument("identity", default=None, nargs="?")
 args = parser.parse_args()
 
 identity = DrakvufVM.get_vm_identity() or args.identity

@@ -25,16 +25,14 @@ def split_drakmon_log(context: PostprocessContext) -> None:
                 plugin = obj.get("Plugin", "unknown")
 
                 if plugin not in plugin_files:
-                    plugin_files[plugin] = (
-                        drakmon_log_path.with_name(f"{plugin}.log")
-                    ).open("w")
+                    plugin_files[plugin] = (drakmon_log_path.with_name(f"{plugin}.log")).open("w")
 
                 plugin_file = plugin_files[plugin]
                 plugin_file.write(json.dumps(obj) + "\n")
             except (UnicodeDecodeError, json.JSONDecodeError):
                 # Log the failure and count statistics
 
-                plugin_heuristic: bytes = r'"Plugin": "(\w+)"'.encode()
+                plugin_heuristic: bytes = rb'"Plugin": "(\w+)"'
                 match = re.match(plugin_heuristic, line)
                 if match:
                     # we've matched a unicode word, this shouldn't fail

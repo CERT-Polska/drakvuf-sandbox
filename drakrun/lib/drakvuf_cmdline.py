@@ -1,5 +1,3 @@
-from typing import List, Optional
-
 from .libvmi import VmiInfo, get_dll_cmdline_args
 from .version_detection import DrakvufVersionInfo
 
@@ -9,12 +7,12 @@ def get_base_drakvuf_cmdline(
     kernel_profile_path: str,
     vmi_info: VmiInfo,
     drakvuf_version_info: DrakvufVersionInfo,
-    exec_cmd: Optional[str] = None,
-    shellexec_args: Optional[str] = None,
-    start_method: Optional[str] = None,
-    working_dir: Optional[str] = None,
-    extra_args: Optional[List[str]] = None,
-) -> List[str]:
+    exec_cmd: str | None = None,
+    shellexec_args: str | None = None,
+    start_method: str | None = None,
+    working_dir: str | None = None,
+    extra_args: list[str] | None = None,
+) -> list[str]:
     args = [
         "drakvuf",
         "-o",
@@ -68,8 +66,8 @@ def get_base_injector_cmdline(
     kernel_profile_path: str,
     vmi_info: VmiInfo,
     method: str,
-    args: Optional[List[str]] = None,
-) -> List[str]:
+    args: list[str] | None = None,
+) -> list[str]:
     args = args or []
     return [
         "injector",

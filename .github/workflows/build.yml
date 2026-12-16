@@ -11,10 +11,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Set up Python 3.11
+      - name: Set up Python 3.12
         uses: actions/setup-python@v5
         with:
-          python-version: "3.11"
+          python-version: "3.12"
       - name: Install dependencies
         working-directory: docs
         run: pip install -r requirements.txt
@@ -24,10 +24,17 @@ jobs:
   lint_drakrun:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: CERT-Polska/lint-python-action@v2
+      - uses: actions/checkout@v4
+      - name: Lint with ruff
+        uses: astral-sh/ruff-action@v4.1.0
         with:
-          python-version: "3.10"
+          version: "0.17.4"
+          args: "check"
+      - name: Check formatting with ruff
+        uses: astral-sh/ruff-action@v4.1.0
+        with:
+          version: "0.17.4"
+          args: "format --check --diff"
   build_drakrun_tools:
     runs-on: ubuntu-latest
     container: "debian:bookworm"
@@ -77,7 +84,7 @@ jobs:
   build_drakrun:
     needs: [ build_drakrun_tools, build_drakrun_web ]
     runs-on: ubuntu-latest
-    container: "python:3.10"
+    container: "python:3.12"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -95,7 +102,8 @@ jobs:
       - name: Build package
         run: |
           chmod +x drakrun/tools/get-explorer-pid  # gh artifacts don't keep file permissions
-          python3 setup.py bdist_wheel
+          pip install --upgrade pip build
+          python3 -m build --wheel
       - uses: actions/upload-artifact@v4
         with:
           name: drakvuf-sandbox-whl

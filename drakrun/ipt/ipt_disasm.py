@@ -1,4 +1,5 @@
 import argparse
+import itertools
 import logging
 import subprocess
 import sys
@@ -23,13 +24,11 @@ from .ipt_utils import (
 
 
 def debug_faults(page_faults):
-    faulted_pages = sorted(
-        set(page_align((get_fault_va(fault))) for fault in page_faults)
-    )
+    faulted_pages = sorted({page_align(get_fault_va(fault)) for fault in page_faults})
 
     ranges = []
     current = []
-    for a, b in zip(faulted_pages, faulted_pages[1:]):
+    for a, b in itertools.pairwise(faulted_pages):
         current.append(a)
         if (b - a) == 0x1000:
             continue
@@ -163,9 +162,7 @@ def cmdline_main():
         default=False,
         help="Use drak-ipt-blocks instead of ptxed",
     )
-    parser.add_argument(
-        "--analysis", help="Analysis directory (as downloaded from MinIO)"
-    )
+    parser.add_argument("--analysis", help="Analysis directory (as downloaded from MinIO)")
     parser.add_argument("--cr3", type=hexint, help="CR3 of process of interest")
     parser.add_argument("--vcpu", type=int, help="Number of vCPU to disassemble")
     args = parser.parse_args()
@@ -183,18 +180,16 @@ def cmdline_main():
         sys.exit(0)
 
     with tempfile.NamedTemporaryFile(prefix="ipt-filtered-", dir=TMP_DIR) as f:
-        filter_cmdline = [
-            f"drak-ipt-filter {analysis_dir}/ipt/ipt_stream_vcpu{args.vcpu} {args.cr3}"
-        ]
+        filter_cmdline = [f"drak-ipt-filter {analysis_dir}/ipt/ipt_stream_vcpu{args.vcpu} {args.cr3}"]
 
         if args.verbose:
             filter_cmdline.append("pv")
 
         filter_cmdline.append(f"cat > {f.name}")
 
-        logging.info(f"Filtering IPT stream for CR3: {args.cr3}")
-        subprocess.run(" | ".join(filter_cmdline), shell=True)
+        log.info(f"Filtering IPT stream for CR3: {args.cr3}")
+        subprocess.run(" | ".join(filter_cmdline), shell=True, check=True)
 
-        logging.info("Generating trace disassembly")
+        log.info("Generating trace disassembly")
         ptxed_cmdline = ptxed_cmdline + ["--pt", f.name]
-        subprocess.run(ptxed_cmdline)
+        subprocess.run(ptxed_cmdline, check=True)

@@ -142,7 +142,7 @@ class Channel:
 
     def sync(self, timeout=3):
         self.send_control(ReqCode.REQ_PING)
-        status, _ = self.recv_response(timeout=timeout)
+        _status, _ = self.recv_response(timeout=timeout)
 
 
 class InteractiveProcessExit(Exception):
@@ -165,11 +165,7 @@ class DrakshellInteractiveProcess:
 
     def _handle_streams(self):
         _exc = None
-        fds = (
-            [self._stdin, self.channel._sock]
-            if self._stdin is not None
-            else [self.channel._sock]
-        )
+        fds = [self._stdin, self.channel._sock] if self._stdin is not None else [self.channel._sock]
         while True:
             ready_list, _, _ = select.select(fds, [], [], 1)
             for ready_thing in ready_list:
@@ -211,16 +207,14 @@ class DrakshellInteractiveProcess:
                             self.terminated = True
                             raise RuntimeError(f"Fatal execution error: code={data}")
                         else:
-                            raise RuntimeError(
-                                f"Drakshell is out of sync: got {status} during process execution"
-                            )
+                            raise RuntimeError(f"Drakshell is out of sync: got {status} during process execution")
 
     def handler(self):
         try:
             self._handle_streams()
         except InteractiveProcessExit as e:
             self._exit_code = e.exit_code
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - capture worker failure for caller
             self._fatal_error = e
 
     def terminate(self):
@@ -263,9 +257,7 @@ class Drakshell:
             self.channel.send_control(ReqCode.REQ_PING)
             status, _ = self.channel.recv_response(timeout=timeout)
             if status != RespCode.RESP_PONG:
-                raise RuntimeError(
-                    f"Drakshell is out of sync: got {status} instead of {RespCode.RESP_PONG}"
-                )
+                raise RuntimeError(f"Drakshell is out of sync: got {status} instead of {RespCode.RESP_PONG}")
         except Exception:
             self.channel.disconnect()
             raise
@@ -277,18 +269,14 @@ class Drakshell:
         self.channel.send_control(ReqCode.REQ_GET_INFO)
         status, info = self.channel.recv_response(timeout=3)
         if status != RespCode.RESP_INFO:
-            raise RuntimeError(
-                f"Drakshell is out of sync: got {status} instead of {RespCode.RESP_INFO}"
-            )
+            raise RuntimeError(f"Drakshell is out of sync: got {status} instead of {RespCode.RESP_INFO}")
         return {"pid": info[0], "tid": info[1]}
 
     def finish(self):
         self.channel.send_control(ReqCode.REQ_FINISH)
-        status, info = self.channel.recv_response(timeout=15)
+        status, _info = self.channel.recv_response(timeout=15)
         if status != RespCode.RESP_FINISH_START:
-            raise RuntimeError(
-                f"Drakshell is out of sync: got {status} instead of {RespCode.RESP_FINISH_START}"
-            )
+            raise RuntimeError(f"Drakshell is out of sync: got {status} instead of {RespCode.RESP_FINISH_START}")
 
     def _start_process(self, args, start_code: ReqCode):
         if type(args) is list or type(args) is tuple:
@@ -306,9 +294,7 @@ class Drakshell:
 
         status, _ = self.channel.recv_response(timeout=15)
         if status != expected_status:
-            raise RuntimeError(
-                f"Drakshell is out of sync: got {status} instead of {expected_status}"
-            )
+            raise RuntimeError(f"Drakshell is out of sync: got {status} instead of {expected_status}")
 
         self.channel.send_data(cmdline)
         status, code = self.channel.recv_response(timeout=15)
@@ -317,9 +303,7 @@ class Drakshell:
         elif status == RespCode.RESP_PROCESS_ERROR:
             raise RuntimeError(f"Process startup failed: {code}")
         else:
-            raise RuntimeError(
-                f"Drakshell is out of sync: got {status} instead of {expected_status}"
-            )
+            raise RuntimeError(f"Drakshell is out of sync: got {status} instead of {expected_status}")
 
     def run(self, args, terminate_drakshell=False):
         if terminate_drakshell:
@@ -346,14 +330,12 @@ def get_drakshell(vm, injector):
     try:
         drakshell.connect()
         connected = True
-    except Exception as e:
-        log.warning(f"Failed to connect to drakshell: {str(e)}")
+    except Exception as e:  # noqa: BLE001 - connection probing can fail for many reasons
+        log.warning(f"Failed to connect to drakshell: {e!s}")
 
     if not connected:
         log.info("Injecting drakshell...")
-        drakshell_path = (
-            (PACKAGE_TOOLS_PATH / "drakshell" / "drakshell").resolve().as_posix()
-        )
+        drakshell_path = (PACKAGE_TOOLS_PATH / "drakshell" / "drakshell").resolve().as_posix()
         injector.inject_shellcode(drakshell_path)
         log.info("Injected. Trying to connect.")
         time.sleep(1)

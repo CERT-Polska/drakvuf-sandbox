@@ -46,9 +46,8 @@ def snapshot_export(output_dir):
     log.info("Exporting snapshot.sav...")
     snapshot_path = install_info.snapshot_dir / "snapshot.sav"
     exported_snapshot_path = output_dir / "snapshot.sav.gz"
-    with snapshot_path.open("rb") as src:
-        with gzip.open(exported_snapshot_path, "wb", compresslevel=6) as dst:
-            shutil.copyfileobj(src, dst)
+    with snapshot_path.open("rb") as src, gzip.open(exported_snapshot_path, "wb", compresslevel=6) as dst:
+        shutil.copyfileobj(src, dst)
 
     log.info("Exporting profiles...")
     exported_profiles_path = output_dir / "profiles"
@@ -101,8 +100,7 @@ def snapshot_import(input_dir, storage_backend, zfs_tank_name, lvm_volume_group,
 
     if INSTALL_INFO_PATH.exists() and not force:
         click.confirm(
-            "This action is irreversible and will OVERWRITE existing snapshot. "
-            "Are you sure?",
+            "This action is irreversible and will OVERWRITE existing snapshot. Are you sure?",
             abort=True,
         )
 
@@ -144,9 +142,8 @@ def snapshot_import(input_dir, storage_backend, zfs_tank_name, lvm_volume_group,
     log.info("Importing snapshot.sav...")
     exported_snapshot_path = input_dir / "snapshot.sav.gz"
     snapshot_path = install_info.snapshot_dir / "snapshot.sav"
-    with gzip.open(exported_snapshot_path, "rb") as src:
-        with snapshot_path.open("wb") as dst:
-            shutil.copyfileobj(src, dst)
+    with gzip.open(exported_snapshot_path, "rb") as src, snapshot_path.open("wb") as dst:
+        shutil.copyfileobj(src, dst)
 
     log.info("Importing profiles...")
     exported_profiles_path = input_dir / "profiles"

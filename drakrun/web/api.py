@@ -80,9 +80,7 @@ def upload_sample(form: UploadFileForm):
 
     try:
         request_file.save(tmp_upload_path)
-        file_metadata = FileMetadata.evaluate(
-            file_path=tmp_upload_path, file_name=sample_filename
-        )
+        file_metadata = FileMetadata.evaluate(file_path=tmp_upload_path, file_name=sample_filename)
 
         if is_s3_enabled(config.s3):
             s3_client = get_s3_client(config.s3)
@@ -110,24 +108,16 @@ def upload_sample(form: UploadFileForm):
         if no_screenshots:
             analysis_options.no_screenshotter = True
         if form.file_path:
-            analysis_options.guest_target_directory = pathlib.PureWindowsPath(
-                form.file_path
-            )
+            analysis_options.guest_target_directory = pathlib.PureWindowsPath(form.file_path)
         if form.start_working_dir:
-            analysis_options.guest_working_directory = pathlib.PureWindowsPath(
-                form.start_working_dir
-            )
+            analysis_options.guest_working_directory = pathlib.PureWindowsPath(form.start_working_dir)
         if form.extract_archive:
-            logger.info(
-                f"Archive upload: extract_archive=True, archive_entry_path={form.archive_entry_path}"
-            )
+            logger.info(f"Archive upload: extract_archive=True, archive_entry_path={form.archive_entry_path}")
             analysis_options.extract_archive = True
             analysis_options.archive_password = form.archive_password
             # For archives, archive_entry_path contains the entry path to execute (e.g., "dir/malware.exe")
             analysis_options.guest_archive_entry_path = form.archive_entry_path
-            logger.info(
-                f"Archive upload: set guest_archive_entry_path={analysis_options.guest_archive_entry_path}"
-            )
+            logger.info(f"Archive upload: set guest_archive_entry_path={analysis_options.guest_archive_entry_path}")
         enqueue_analysis(
             job_id=job_id,
             file_metadata=file_metadata,
@@ -177,18 +167,14 @@ def karton_results_upload(path: KartonResultsUploadPath, form: KartonResultsUplo
     redis.hset(redis_key, target_key, data_content)
     redis.expire(redis_key, config.karton.redis_ttl)
 
-    logger.info(
-        f"Karton result uploaded to Redis: analysis={path.analysis_id}, key={target_key}"
-    )
+    logger.info(f"Karton result uploaded to Redis: analysis={path.analysis_id}, key={target_key}")
     return jsonify({"status": "success", "key": target_key})
 
 
 @api.get("/list", responses={200: AnalysisListResponse})
 def list_analyses():
     analysis_list = get_analyses_list(connection=redis)
-    return jsonify(
-        [analysis_job_to_metadata(job).store_to_dict() for job in analysis_list]
-    )
+    return jsonify([analysis_job_to_metadata(job).store_to_dict() for job in analysis_list])
 
 
 @api.get("/status/<task_uid>", responses={200: AnalysisResponse, 404: APIErrorResponse})
@@ -230,9 +216,7 @@ def process_tree(path: AnalysisRequestPath):
 def logs(path: LogsRequestPath):
     task_uid = path.task_uid
     log_type = path.log_type
-    return send_analysis_file(
-        task_uid, f"{log_type}.log", mimetype="text/plain", s3_config=config.s3
-    )
+    return send_analysis_file(task_uid, f"{log_type}.log", mimetype="text/plain", s3_config=config.s3)
 
 
 @api.get("/process_info/<task_uid>/<seqid>")
@@ -251,9 +235,7 @@ def process_info(path: ProcessInfoRequestPath):
             logs = {}
             for plugin_name in plugin_names:
                 log_index.seek(0)
-                process_log_index = get_log_index_for_process(
-                    log_index, seqid, plugin_name
-                )
+                process_log_index = get_log_index_for_process(log_index, seqid, plugin_name)
                 if process_log_index:
                     logs[plugin_name] = process_log_index["values"]
             return jsonify({"process": process.as_dict(), "logs": logs})
@@ -270,25 +252,19 @@ def process_logs(path: ProcessLogsRequestPath):
         with open_seekable_stream(task_uid, "log_index", config.s3) as log_index:
             index = get_log_index_for_process(log_index, seqid, log_type)
             if not index:
-                return dict(error="Data not found"), 404
+                return {"error": "Data not found"}, 404
     except FileNotFoundError:
-        return dict(error="Data not found"), 404
+        return {"error": "Data not found"}, 404
     blocks = index["blocks"]
     filter_values = request.args.getlist("filter[]")
     if filter_values:
         filter_indices = [
-            index["values"].index(filter_value)
-            for filter_value in filter_values
-            if filter_value in index["values"]
+            index["values"].index(filter_value) for filter_value in filter_values if filter_value in index["values"]
         ]
-        blocks = [
-            block
-            for (block, mapping) in zip(index["blocks"], index["mapping"])
-            if mapping in filter_indices
-        ]
+        blocks = [block for (block, mapping) in zip(index["blocks"], index["mapping"]) if mapping in filter_indices]
     if request.range:
         if len(request.range.ranges) > 1:
-            return dict(error="Multiple ranges unsupported"), 400
+            return {"error": "Multiple ranges unsupported"}, 400
         range_start, range_stop = request.range.ranges[0]
         skip = range_start
         length = (range_stop - range_start + 1) if range_stop is not None else None
@@ -296,12 +272,10 @@ def process_logs(path: ProcessLogsRequestPath):
         skip, length = 0, None
     try:
         with open_seekable_stream(task_uid, f"{log_type}.log", config.s3) as log_file:
-            scattered_read = scattered_read_file(
-                log_file, blocks, skip=skip, length=length
-            )
+            scattered_read = scattered_read_file(log_file, blocks, skip=skip, length=length)
             return Response(b"".join(scattered_read), mimetype="text/plain")
     except FileNotFoundError:
-        return dict(error="Data not found"), 404
+        return {"error": "Data not found"}, 404
 
 
 @api.get("/pcap_file/<task_uid>")
@@ -380,9 +354,7 @@ def download_analysis_file(path: AnalysisRequestPath, query: AnalysisFileRequest
 @api.get("/graph/<task_uid>")
 def graph(path: AnalysisRequestPath):
     task_uid = path.task_uid
-    return send_analysis_file(
-        task_uid, "graph.dot", mimetype="text/plain", s3_config=config.s3
-    )
+    return send_analysis_file(task_uid, "graph.dot", mimetype="text/plain", s3_config=config.s3)
 
 
 @api.get("/screenshot/<task_uid>/<which>")

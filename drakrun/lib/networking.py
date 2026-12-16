@@ -8,7 +8,7 @@ import re
 import signal
 import subprocess
 import time
-from typing import Iterator, List, Optional
+from collections.abc import Iterator
 
 from .config import DNS_USE_GATEWAY_ADDRESS, OUT_INTERFACE_DEFAULT, NetworkConfigSection
 from .network_info import NetworkInfo
@@ -35,11 +35,9 @@ def iptables_chains_lock() -> Iterator[None]:
             fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
-def find_default_interface() -> Optional[str]:
+def find_default_interface() -> str | None:
     routes = (
-        subprocess.check_output(
-            "ip route show default", shell=True, stderr=subprocess.STDOUT
-        )
+        subprocess.check_output("ip route show default", shell=True, stderr=subprocess.STDOUT)
         .decode("ascii")
         .strip()
         .split("\n")
@@ -70,9 +68,7 @@ def get_network_info_path(vm_id: int) -> pathlib.Path:
     return RUN_DIR / f"vmnet-{vm_id}.json"
 
 
-def make_network_info_for_vm(
-    vm_id: int, network_conf: NetworkConfigSection
-) -> NetworkInfo:
+def make_network_info_for_vm(vm_id: int, network_conf: NetworkConfigSection) -> NetworkInfo:
     bridge_name = f"drak{vm_id}"
 
     network_address = network_addr_for_vm(vm_id)
@@ -108,9 +104,7 @@ def make_network_info_for_vm(
 
 def iptable_rule_exists(rule) -> bool:
     try:
-        subprocess.check_output(
-            f"iptables -C {rule}", shell=True, stderr=subprocess.DEVNULL
-        )
+        subprocess.check_output(f"iptables -C {rule}", shell=True, stderr=subprocess.DEVNULL)
         return True
     except subprocess.CalledProcessError as e:
         if e.returncode == 1 or e.returncode == 2:
@@ -137,7 +131,7 @@ def del_iptable_rule(rule) -> None:
             all_cleared = True
 
 
-def list_iptables_rules(table=None) -> List[str]:
+def list_iptables_rules(table=None) -> list[str]:
     return subprocess.check_output(
         f"iptables -S {f'-t {table}' if table is not None else ''}",
         shell=True,
@@ -185,7 +179,7 @@ def _setup_iptables_chains() -> None:
 def flush_iptables_chains() -> None:
     rules = ["-F DRAKRUN_INP", "-F DRAKRUN_FWD", "-F DRAKRUN_PRT -t nat"]
     for rule in rules:
-        subprocess.run(f"iptables {rule}", shell=True)
+        subprocess.run(f"iptables {rule}", shell=True, check=False)
 
 
 def delete_iptables_chains() -> None:
@@ -198,12 +192,10 @@ def delete_iptables_chains() -> None:
         "-X DRAKRUN_PRT -t nat",
     ]
     for rule in rules:
-        subprocess.run(f"iptables {rule}", shell=True)
+        subprocess.run(f"iptables {rule}", shell=True, check=False)
 
 
-def start_tcpdump_collector(
-    bridge_name: str, outfile: pathlib.Path
-) -> subprocess.Popen:
+def start_tcpdump_collector(bridge_name: str, outfile: pathlib.Path) -> subprocess.Popen:
     try:
         subprocess.run("tcpdump --version", shell=True, check=True)
     except subprocess.CalledProcessError:
@@ -257,7 +249,7 @@ def stop_dnsmasq(dnsmasq_pidfile: str) -> None:
 
 
 def interface_exists(iface: str) -> bool:
-    proc = subprocess.run(["ip", "link", "show", iface], capture_output=True)
+    proc = subprocess.run(["ip", "link", "show", iface], capture_output=True, check=False)
     return proc.returncode == 0
 
 
@@ -266,9 +258,7 @@ def run_network_setup_script(script_name: str, network_info: NetworkInfo):
     if not script_path.exists():
         return
     log.info("Running network setup script: %s", script_name)
-    subprocess.check_call(
-        ["bash", script_path.as_posix()], env=network_info.dump_for_env()
-    )
+    subprocess.check_call(["bash", script_path.as_posix()], env=network_info.dump_for_env())
 
 
 def start_vm_network(vm_id: int, network_conf: NetworkConfigSection) -> NetworkInfo:
@@ -303,12 +293,10 @@ def _setup_vm_network(network_info: NetworkInfo) -> None:
         log.warning(f"Bridge {bridge_name} already exists, deleting it first")
         delete_vm_bridge(bridge_name)
     try:
-        subprocess.run(
-            f"brctl addbr {bridge_name}", shell=True, capture_output=True, check=True
-        )
+        subprocess.run(f"brctl addbr {bridge_name}", shell=True, capture_output=True, check=True)
         log.info(f"Created bridge {bridge_name}")
     except subprocess.CalledProcessError:
-        raise Exception(f"Failed to create bridge {bridge_name}.")
+        raise RuntimeError(f"Failed to create bridge {bridge_name}.")
     else:
         subprocess.run(
             f"ip addr add {network_info.gateway_address}/{network_info.network_prefix} dev {bridge_name}",
@@ -319,14 +307,9 @@ def _setup_vm_network(network_info: NetworkInfo) -> None:
     subprocess.run(f"ip link set dev {bridge_name} up", shell=True, check=True)
     log.info(f"Bridge {bridge_name} is up")
 
-    add_iptable_rule(
-        f"DRAKRUN_INP -i {bridge_name} -p udp --dport 67:68 --sport 67:68 -j ACCEPT"
-    )
+    add_iptable_rule(f"DRAKRUN_INP -i {bridge_name} -p udp --dport 67:68 --sport 67:68 -j ACCEPT")
 
-    if (
-        network_info.net_enable
-        and network_info.dns_server == network_info.gateway_address
-    ):
+    if network_info.net_enable and network_info.dns_server == network_info.gateway_address:
         add_iptable_rule(f"DRAKRUN_INP -i {bridge_name} -p udp --dport 53 -j ACCEPT")
 
     add_iptable_rule(f"DRAKRUN_INP -i {bridge_name} -d 0.0.0.0/0 -j DROP")
@@ -334,14 +317,12 @@ def _setup_vm_network(network_info: NetworkInfo) -> None:
     if network_info.net_enable:
         out_interface = network_info.out_interface
         if not interface_exists(out_interface):
-            raise ValueError(f"Invalid network interface: {repr(out_interface)}")
+            raise ValueError(f"Invalid network interface: {out_interface!r}")
 
         with open("/proc/sys/net/ipv4/ip_forward", "w") as f:
             f.write("1\n")
 
-        add_iptable_rule(
-            f"DRAKRUN_PRT -t nat -s {network_info.network_address} -o {out_interface} -j MASQUERADE"
-        )
+        add_iptable_rule(f"DRAKRUN_PRT -t nat -s {network_info.network_address} -o {out_interface} -j MASQUERADE")
         add_iptable_rule(f"DRAKRUN_FWD -i {bridge_name} -o {out_interface} -j ACCEPT")
         add_iptable_rule(f"DRAKRUN_FWD -i {out_interface} -o {bridge_name} -j ACCEPT")
 
@@ -368,9 +349,9 @@ def delete_vm_bridge(bridge_name: str):
         if b"Cannot find device" in e.stderr:
             log.info(f"Already deleted {bridge_name} bridge")
         else:
-            raise Exception(f"Couldn't deactivate {bridge_name} bridge")
+            raise RuntimeError(f"Couldn't deactivate {bridge_name} bridge")
     else:
-        subprocess.run(f"brctl delbr {bridge_name}", shell=True)
+        subprocess.run(f"brctl delbr {bridge_name}", shell=True, check=False)
         log.info(f"Deleted {bridge_name} bridge")
 
 
@@ -409,9 +390,7 @@ def stop_vm_network(vm_id: int):
     bridge_name = network_info.bridge_name
     delete_vm_bridge(bridge_name)
 
-    del_iptable_rule(
-        f"DRAKRUN_INP -i {bridge_name} -p udp --dport 67:68 --sport 67:68 -j ACCEPT"
-    )
+    del_iptable_rule(f"DRAKRUN_INP -i {bridge_name} -p udp --dport 67:68 --sport 67:68 -j ACCEPT")
     # Clean dns=use-gateway-address if it exists
     del_iptable_rule(f"DRAKRUN_INP -i {bridge_name} -p udp --dport 53 -j ACCEPT")
 
@@ -420,9 +399,7 @@ def stop_vm_network(vm_id: int):
     if network_info.net_enable:
         out_interface = network_info.out_interface
         # Clean net_enable entries if they exist
-        del_iptable_rule(
-            f"DRAKRUN_PRT -t nat -s {network_info.network_address} -o {out_interface} -j MASQUERADE"
-        )
+        del_iptable_rule(f"DRAKRUN_PRT -t nat -s {network_info.network_address} -o {out_interface} -j MASQUERADE")
         del_iptable_rule(f"DRAKRUN_FWD -i {bridge_name} -o {out_interface} -j ACCEPT")
         del_iptable_rule(f"DRAKRUN_FWD -i {out_interface} -o {bridge_name} -j ACCEPT")
 
@@ -431,7 +408,7 @@ def stop_vm_network(vm_id: int):
     network_info_path.unlink()
 
 
-def list_vm_bridges() -> List[str]:
+def list_vm_bridges() -> list[str]:
     brctl_show_lines = subprocess.check_output(
         "brctl show",
         shell=True,

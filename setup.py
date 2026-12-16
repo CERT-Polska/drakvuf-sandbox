@@ -1,13 +1,11 @@
-#!/usr/bin/env python
-
 import os
+from pathlib import Path
+
 from setuptools import find_packages, setup
 
-version_globals = {}
-with open("drakrun/version.py") as f:
-    exec(f.read(), version_globals)
+from drakrun.version import __version__
 
-version = version_globals["__version__"]
+version = __version__
 if os.getenv("DRAKRUN_VERSION_TAG"):
     version = version + "+" + os.getenv("DRAKRUN_VERSION_TAG")
 
@@ -18,8 +16,8 @@ setup(
     package_dir={"drakrun": "drakrun"},
     packages=find_packages(),
     include_package_data=True,
-    python_requires=">=3.9",
-    install_requires=open("requirements.txt").read().splitlines(),
+    python_requires=">=3.12",
+    install_requires=Path("requirements.txt").read_text().splitlines(),
     entry_points={
         "console_scripts": [
             "drakrun = drakrun.cli:main",

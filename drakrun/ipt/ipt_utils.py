@@ -1,5 +1,6 @@
 import json
 import logging
+from typing import ClassVar
 
 
 class CustomFormatter(logging.Formatter):
@@ -13,7 +14,7 @@ class CustomFormatter(logging.Formatter):
     format = "%(levelname)8s - %(message)s"
     # format = "%(asctime)s %(levelname)8s - %(message)s (%(filename)s:%(lineno)d)"
 
-    FORMATS = {
+    FORMATS: ClassVar[dict[int, str]] = {
         logging.DEBUG: grey + format + reset,
         logging.INFO: grey + format + reset,
         logging.WARNING: yellow + format + reset,

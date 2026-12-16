@@ -33,9 +33,7 @@ log = logging.getLogger(__name__)
     default="createproc",
     help="Execution method for injection (createproc, shellexec, runas)",
 )
-@click.option(
-    "--working-dir", default=None, help="Working directory for executed sample"
-)
+@click.option("--working-dir", default=None, help="Working directory for executed sample")
 def drakvuf_cmdline(vm_id, cmd, method, working_dir):
     from drakrun.analyzer.startup_command import make_exec_parameters
 
@@ -47,9 +45,7 @@ def drakvuf_cmdline(vm_id, cmd, method, working_dir):
     drakvuf_version_info = get_drakvuf_version()
     if cmd is not None:
         supports_shellexec = drakvuf_version_info.supports_shellexec_verb
-        exec_parameters = make_exec_parameters(
-            cmd, method, working_dir, supports_shellexec
-        )
+        exec_parameters = make_exec_parameters(cmd, method, working_dir, supports_shellexec)
     else:
         exec_parameters = None
     print(
@@ -60,15 +56,15 @@ def drakvuf_cmdline(vm_id, cmd, method, working_dir):
                 vmi_info=vmi_info,
                 drakvuf_version_info=drakvuf_version_info,
                 **(
-                    dict(
-                        exec_cmd=exec_parameters.command,
-                        shellexec_args=exec_parameters.shellexec_args,
-                        start_method=exec_parameters.start_method,
-                        working_dir=exec_parameters.working_dir,
-                    )
+                    {
+                        "exec_cmd": exec_parameters.command,
+                        "shellexec_args": exec_parameters.shellexec_args,
+                        "start_method": exec_parameters.start_method,
+                        "working_dir": exec_parameters.working_dir,
+                    }
                     if exec_parameters
                     else {}
-                )
+                ),
             )
         )
     )

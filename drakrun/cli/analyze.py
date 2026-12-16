@@ -1,5 +1,5 @@
 import pathlib
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 import click
 
@@ -161,11 +161,11 @@ def analyze(
     from drakrun.analyzer.analyzer import analyze_file
     from drakrun.lib.config import load_config
 
-    started_at = datetime.now(timezone.utc)
+    started_at = datetime.now(UTC)
     config = load_config()
     if output_dir is None:
         timestamp = datetime.now().strftime("%Y%m%d%H%M%S")
-        output_dir = pathlib.Path("./analysis_{}".format(timestamp))
+        output_dir = pathlib.Path(f"./analysis_{timestamp}")
     else:
         output_dir = pathlib.Path(output_dir)
         if output_dir.exists():
@@ -176,9 +176,7 @@ def analyze(
 
     if sample is not None:
         sample = pathlib.Path(sample)
-        file_metadata = FileMetadata.evaluate(
-            file_path=sample, file_name=target_filename
-        )
+        file_metadata = FileMetadata.evaluate(file_path=sample, file_name=target_filename)
     else:
         file_metadata = None
 
@@ -210,9 +208,7 @@ def analyze(
         options.guest_target_directory = pathlib.PureWindowsPath(target_filepath)
 
     if guest_working_directory is not None:
-        options.guest_working_directory = pathlib.PureWindowsPath(
-            guest_working_directory
-        )
+        options.guest_working_directory = pathlib.PureWindowsPath(guest_working_directory)
 
     metadata = AnalysisMetadata(
         id=output_dir.name,
@@ -226,7 +222,7 @@ def analyze(
 
     def substatus_callback(substatus: AnalysisSubstatus, updated_options: bool = False):
         if substatus == AnalysisSubstatus.analyzing:
-            metadata.time_execution_started = datetime.now(timezone.utc).isoformat()
+            metadata.time_execution_started = datetime.now(UTC).isoformat()
 
     extra_metadata = analyze_file(
         vm_id=vm_id,
@@ -234,7 +230,7 @@ def analyze(
         metadata=metadata,
         substatus_callback=substatus_callback,
     )
-    metadata.time_finished = datetime.now(timezone.utc).isoformat()
+    metadata.time_finished = datetime.now(UTC).isoformat()
 
     metadata.model_extra.update(extra_metadata)
     metadata.store_to_file(metadata_file)

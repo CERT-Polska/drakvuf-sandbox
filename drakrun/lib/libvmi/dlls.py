@@ -1,9 +1,14 @@
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 from ..paths import VMI_PROFILES_DIR
 from ..version_detection import DrakvufVersionInfo
 
-DLL = NamedTuple("DLL", [("path", str), ("dest", str), ("arg", Optional[str])])
+
+class DLL(NamedTuple):
+    path: str
+    dest: str
+    arg: str | None
+
 
 # profile file list, without 'C:\' and with '/' instead of '\'
 # Profiles required by Drakvuf core
@@ -56,9 +61,7 @@ def get_dll_cmdline_args(drakvuf_version_info: DrakvufVersionInfo | None = None)
     for dll in dll_file_list:
         dll_profile_path = VMI_PROFILES_DIR / f"{dll.dest}.json"
         if dll_profile_path.exists():
-            if dll.arg == "--json-clr-64" and (
-                not drakvuf_version_info or not drakvuf_version_info.supports_clr64
-            ):
+            if dll.arg == "--json-clr-64" and (not drakvuf_version_info or not drakvuf_version_info.supports_clr64):
                 continue
             args.extend([dll.arg, dll_profile_path.as_posix()])
     return args

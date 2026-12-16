@@ -67,9 +67,7 @@ def bake_unattended_iso(xml_path: str, iso_path: str) -> None:
     help="Storage backend type",
     is_eager=True,
 )
-@click.option(
-    "--disk-size", "disk_size", default="100G", show_default=True, help="Disk size"
-)
+@click.option("--disk-size", "disk_size", default="100G", show_default=True, help="Disk size")
 @click.option(
     "--zfs-tank-name",
     "zfs_tank_name",
@@ -106,13 +104,13 @@ def install(
     unattended_iso,
 ):
     if unattended_xml and unattended_iso:
-        logging.error("--unattended-xml and --unattended-iso are mutually exclusive")
+        log.error("--unattended-xml and --unattended-iso are mutually exclusive")
         raise click.Abort()
     if storage_backend == "lvm" and lvm_volume_group is None:
-        logging.error("lvm storage backend requires --lvm-volume-group")
+        log.error("lvm storage backend requires --lvm-volume-group")
         raise click.Abort()
     if storage_backend == "zfs" and zfs_tank_name is None:
-        logging.error("zfs storage backend requires --zfs-tank-name")
+        log.error("zfs storage backend requires --zfs-tank-name")
         raise click.Abort()
 
     sanity_check()
@@ -145,9 +143,7 @@ def install(
 
     backend = get_storage_backend(install_info)
 
-    vm0 = VirtualMachine(
-        vm_id=0, install_info=install_info, network_conf=config.network
-    )
+    vm0 = VirtualMachine(vm_id=0, install_info=install_info, network_conf=config.network)
     # Ensure VM0 is destroyed
     vm0.destroy()
 

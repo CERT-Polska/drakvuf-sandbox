@@ -2,17 +2,15 @@ import ast
 import logging
 import pathlib
 import string
-from datetime import datetime, timezone
-from typing import Callable, Iterator, List, Optional, Union
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
 
 import msgspec
 
 logger = logging.getLogger(__name__)
 
 
-def parse_log(
-    log_file: pathlib.Path, filter_cb: Callable[[dict], Optional[dict]]
-) -> Iterator[dict]:
+def parse_log(log_file: pathlib.Path, filter_cb: Callable[[dict], dict | None]) -> Iterator[dict]:
     with log_file.open("r") as f:
         for line_no, line in enumerate(f):
             try:
@@ -20,9 +18,7 @@ def parse_log(
                 if result := filter_cb(data):
                     yield result
             except Exception:
-                logger.exception(
-                    "Failed to parse line %d of %s", line_no + 1, log_file.as_posix()
-                )
+                logger.exception("Failed to parse line %d of %s", line_no + 1, log_file.as_posix())
 
 
 def trim_method_name(method: str) -> str:
@@ -30,14 +26,12 @@ def trim_method_name(method: str) -> str:
     WinAPI has two variants for each method using strings: Unicode (W) and ANSI (A).
     We don't care about it, it's easier to trim it from the method name while processing.
     """
-    if method[-1] in ["A", "W"] and method[-2] in (
-        string.ascii_lowercase + string.digits
-    ):
+    if method[-1] in ["A", "W"] and method[-2] in (string.ascii_lowercase + string.digits):
         return method[:-1]
     return method
 
 
-def parse_apimon_arguments(args: List[str]) -> List[Union[int, str]]:
+def parse_apimon_arguments(args: list[str]) -> list[int | str]:
     parsed_args = []
     for arg in args:
         if not arg.startswith("Arg"):
@@ -51,7 +45,7 @@ def parse_apimon_arguments(args: List[str]) -> List[Union[int, str]]:
     return parsed_args
 
 
-def epoch_to_timestring(unix_time: Optional[float]) -> Optional[str]:
+def epoch_to_timestring(unix_time: float | None) -> str | None:
     # This method converts a unix epoch time into a formated time string.
     # Example:
     #   Input: 1716998460.000
@@ -60,5 +54,5 @@ def epoch_to_timestring(unix_time: Optional[float]) -> Optional[str]:
         # Sometimes the time in the logs would be zero or None
         return None
 
-    tm = datetime.fromtimestamp(unix_time, tz=timezone.utc)
+    tm = datetime.fromtimestamp(unix_time, tz=UTC)
     return tm.isoformat()

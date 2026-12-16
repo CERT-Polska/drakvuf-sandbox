@@ -4,7 +4,6 @@ import pathlib
 import subprocess
 import threading
 import time
-from typing import List, Optional
 
 from drakrun.analyzer.screenshotter import Screenshotter
 from drakrun.analyzer.startup_command import ExecParameters
@@ -34,9 +33,7 @@ def process_graceful_exit(proc: subprocess.Popen, termination_timeout: int = 5):
 
 
 def run_tcpdump(network_info: NetworkInfo, output_file: pathlib.Path):
-    return process_graceful_exit(
-        start_tcpdump_collector(network_info.bridge_name, output_file)
-    )
+    return process_graceful_exit(start_tcpdump_collector(network_info.bridge_name, output_file))
 
 
 def log_activity_watchdog(
@@ -48,7 +45,6 @@ def log_activity_watchdog(
     last_activity_time = time.time()
 
     while not stop_event.wait(timeout=5):
-
         try:
             current_size = output_file.stat().st_size
 
@@ -59,13 +55,11 @@ def log_activity_watchdog(
                 inactive_duration = time.time() - last_activity_time
 
                 if inactive_duration > inactivity_threshold:
-                    logger.warning(
-                        f"DRAKVUF output inactive for {inactive_duration} - possible VM crash"
-                    )
+                    logger.warning(f"DRAKVUF output inactive for {inactive_duration} - possible VM crash")
                     last_activity_time = time.time()
         except FileNotFoundError:
             pass
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - watchdog must survive transient errors
             logger.debug(f"Watchdog error: {e}")
 
 
@@ -76,10 +70,10 @@ def run_drakvuf(
     kernel_profile_path: str,
     output_file: pathlib.Path,
     output_err_file: pathlib.Path,
-    drakvuf_args: List[str],
+    drakvuf_args: list[str],
     drakvuf_version_info: DrakvufVersionInfo,
-    exec_parameters: Optional[ExecParameters] = None,
-    drakvuf_cwd: Optional[pathlib.Path] = None,
+    exec_parameters: ExecParameters | None = None,
+    drakvuf_cwd: pathlib.Path | None = None,
 ):
     drakvuf_cmdline = get_base_drakvuf_cmdline(
         vm_name,
@@ -88,12 +82,12 @@ def run_drakvuf(
         drakvuf_version_info=drakvuf_version_info,
         extra_args=drakvuf_args,
         **(
-            dict(
-                exec_cmd=exec_parameters.command,
-                shellexec_args=exec_parameters.shellexec_args,
-                start_method=exec_parameters.start_method,
-                working_dir=exec_parameters.working_dir,
-            )
+            {
+                "exec_cmd": exec_parameters.command,
+                "shellexec_args": exec_parameters.shellexec_args,
+                "start_method": exec_parameters.start_method,
+                "working_dir": exec_parameters.working_dir,
+            }
             if exec_parameters
             else {}
         ),
@@ -110,9 +104,7 @@ def run_drakvuf(
 
     try:
         with output_file.open("wb") as output, output_err_file.open("wb") as output_err:
-            drakvuf = subprocess.Popen(
-                drakvuf_cmdline, stdout=output, stderr=output_err, cwd=drakvuf_cwd
-            )
+            drakvuf = subprocess.Popen(drakvuf_cmdline, stdout=output, stderr=output_err, cwd=drakvuf_cwd)
             with process_graceful_exit(drakvuf):
                 yield drakvuf
     finally:

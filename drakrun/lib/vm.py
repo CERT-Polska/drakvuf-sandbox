@@ -1,6 +1,5 @@
 import logging
 from pathlib import Path
-from typing import List, Optional
 
 from .config import NetworkConfigSection
 from .install_info import InstallInfo
@@ -49,11 +48,11 @@ class VirtualMachine:
     def get_domid(self) -> int:
         return xen_get_domid(self.vm_name)
 
-    def _generate_vm_conf(self, disks: List[str]) -> Path:
+    def _generate_vm_conf(self, disks: list[str]) -> Path:
         with open(self.install_info.xl_cfg_template, "r") as f:
             template = f.read()
 
-        disks = ", ".join(['"{}"'.format(disk) for disk in disks])
+        disks = ", ".join([f'"{disk}"' for disk in disks])
 
         template = template.replace("{{ VM_NAME }}", str(self.vm_name))
         template = template.replace("{{ VM_ID }}", str(self.vm_id))
@@ -62,9 +61,7 @@ class VirtualMachine:
         template = template.replace("{{ VCPUS }}", str(self.install_info.vcpus))
         template = template.replace("{{ MEMORY }}", str(self.install_info.memory))
         template = template.replace("{{ VNC_PASS }}", str(self.install_info.vnc_passwd))
-        template = template.replace(
-            "{{ BRIDGE_NAME }}", str(self._network_info.bridge_name)
-        )
+        template = template.replace("{{ BRIDGE_NAME }}", str(self._network_info.bridge_name))
 
         if self.vm_id == 0:
             reboot_action = self.install_info.reboot_vm0_action
@@ -88,16 +85,13 @@ class VirtualMachine:
             self._network_info = NetworkInfo.load(network_info_path)
         return self._network_info
 
-    def create(self, iso_path: Optional[str] = None) -> None:
+    def create(self, iso_path: str | None = None) -> None:
         disks = [self.storage.get_vm_disk_path(self.vm_id)]
         if iso_path is not None:
             iso_disk = f"file:{iso_path},{FIRST_CDROM_DRIVE}:cdrom,r"
             disks.append(iso_disk)
             if self.install_info.unattended_iso_path:
-                disks.append(
-                    f"file:{self.install_info.unattended_iso_path},"
-                    f"{SECOND_CDROM_DRIVE}:cdrom,r"
-                )
+                disks.append(f"file:{self.install_info.unattended_iso_path},{SECOND_CDROM_DRIVE}:cdrom,r")
 
         self._network_info = start_vm_network(self.vm_id, self.network_conf)
 
@@ -108,11 +102,9 @@ class VirtualMachine:
             warn_about_xl_cfg_template(self.install_info.xl_cfg_template)
             raise
 
-    def restore(self, snapshot_path: Optional[str] = None, cold_boot=False) -> None:
+    def restore(self, snapshot_path: str | None = None, cold_boot=False) -> None:
         if not cold_boot and snapshot_path is None:
-            snapshot_path = (
-                Path(self.install_info.snapshot_dir) / "snapshot.sav"
-            ).as_posix()
+            snapshot_path = (Path(self.install_info.snapshot_dir) / "snapshot.sav").as_posix()
         # Ensure VM is destroyed
         self.destroy()
         # No need to rollback vm-0. Since the state of vm-0
@@ -137,11 +129,9 @@ class VirtualMachine:
             warn_about_xl_cfg_template(self.install_info.xl_cfg_template)
             raise
 
-    def save(self, snapshot_path: Optional[str] = None) -> None:
+    def save(self, snapshot_path: str | None = None) -> None:
         if snapshot_path is None:
-            snapshot_path = (
-                Path(self.install_info.snapshot_dir) / "snapshot.sav"
-            ).as_posix()
+            snapshot_path = (Path(self.install_info.snapshot_dir) / "snapshot.sav").as_posix()
 
         log.info(f"Saving VM {self.vm_name}")
         xen_save_vm(self.vm_name, snapshot_path)
