@@ -178,6 +178,7 @@ def analyze_file(
     kernel_profile_path = VMI_KERNEL_PROFILE_PATH.as_posix()
     options = metadata.options
 
+    # Fails if the installed DRAKVUF engine is not supported
     get_drakvuf_version()
     # ShellExecute is able to auto-elevate binary in case of ERROR_ELEVATION_REQUIRED
     # so it should be our first choice for binaries
