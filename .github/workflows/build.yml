@@ -28,6 +28,45 @@ jobs:
       - uses: CERT-Polska/lint-python-action@v2
         with:
           python-version: "3.10"
+  check_drakvuf_main_height:
+    runs-on: ubuntu-latest
+    env:
+      # Never fetch missing objects implicitly: in a partial clone that fetches
+      # the whole history of commits and trees of a commit that is off main
+      GIT_NO_LAZY_FETCH: 1
+    steps:
+      - uses: actions/checkout@v4
+      - name: Clone DRAKVUF main branch history
+        # Commits only: the main height needs no trees or blobs
+        run: |
+          git clone --filter=tree:0 --no-checkout --single-branch --branch main \
+            https://github.com/tklengyel/drakvuf.git "$RUNNER_TEMP/drakvuf"
+      - name: Check the main heights pinned with DRAKVUF commits
+        # MINIMUM_DRAKVUF_MAIN_HEIGHT/MINIMUM_DRAKVUF_COMMIT_HASH and min_height/min_commit
+        # of every standard feature flag: each commit is on the first-parent history of
+        # main and has that main height
+        run: python3 scripts/drakvuf_main_height.py --repo "$RUNNER_TEMP/drakvuf" check-sandbox
+      - name: Check that the pinned drakvuf submodule is not older than the minimum commit
+        run: |
+          commit=$(python3 -c 'from drakrun.lib.drakvuf_compat import MINIMUM_DRAKVUF_COMMIT_HASH as c; print(c)')
+          pinned=$(git rev-parse HEAD:drakvuf)
+          cd "$RUNNER_TEMP/drakvuf"
+          # Fetches only the commits that the main history lacks (none for a commit on main)
+          if ! output=$(git fetch --quiet --no-tags --recurse-submodules=no --filter=tree:0 origin "$pinned" 2>&1); then
+            echo "$output"
+            # The server answers "not our ref" only when it was reached and has no such commit
+            if grep -q "not our ref" <<< "$output"; then
+              echo "::error::Pinned drakvuf submodule commit $pinned is not a commit in tklengyel/drakvuf"
+            else
+              echo "::error::Could not fetch from tklengyel/drakvuf (network or server error), the pinned drakvuf submodule commit $pinned was not checked"
+            fi
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$commit" "$pinned"; then
+            echo "::error::Pinned drakvuf submodule commit $pinned does not contain MINIMUM_DRAKVUF_COMMIT_HASH $commit (it is older or on another branch)"
+            exit 1
+          fi
+          echo "Pinned drakvuf submodule commit $pinned contains $commit"
   build_drakrun_tools:
     runs-on: ubuntu-latest
     container: "debian:bookworm"

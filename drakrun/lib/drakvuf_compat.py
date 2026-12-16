@@ -11,6 +11,10 @@ height (git rev-list --count <commit>). Use the script to get one from the other
 
     scripts/drakvuf_main_height.py height <commit>
     scripts/drakvuf_main_height.py commit <height>
+
+CI checks every pair with scripts/drakvuf_main_height.py check-sandbox (see
+.github/workflows/build.yml). Nothing but feature_flags.py (standard library
+only) is imported here, so that it can do that without installing DRAKVUF Sandbox.
 """
 
 from enum import Enum

@@ -17,7 +17,9 @@ of active flags:
   height that the engine reports (see version_detection.py).
 
 This module is the engine: FeatureFlags and FLAGS, the flags themselves, are
-defined in drakvuf_compat.py.
+defined in drakvuf_compat.py. It uses only the standard library at import time,
+so that CI can read drakvuf_compat.py without installing DRAKVUF Sandbox
+(scripts/drakvuf_main_height.py).
 """
 
 import dataclasses
