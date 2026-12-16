@@ -123,3 +123,51 @@ def test_drakvuf_not_installed(monkeypatch):
     monkeypatch.setenv("PATH", "/nonexistent")
     with pytest.raises(DrakvufNotFound, match="Failed to execute 'drakvuf -h'"):
         get_drakvuf_version()
+
+
+def test_main_height_override_replaces_unknown(caplog):
+    info = parse_drakvuf_version(
+        _help("1.1-unknown-640e266"), main_height_override=MINIMUM_DRAKVUF_MAIN_HEIGHT
+    )
+    assert info.main_height == MINIMUM_DRAKVUF_MAIN_HEIGHT
+    assert info.detected_main_height is None
+    assert info.main_height_overridden
+    assert "reports main height unknown" in caplog.text
+
+
+def test_main_height_override_takes_precedence(caplog):
+    info = parse_drakvuf_version(
+        _help(f"1.1-{MINIMUM_DRAKVUF_MAIN_HEIGHT - 1}-0d32743"),
+        main_height_override=MINIMUM_DRAKVUF_MAIN_HEIGHT + 10,
+    )
+    assert info.main_height == MINIMUM_DRAKVUF_MAIN_HEIGHT + 10
+    assert info.detected_main_height == MINIMUM_DRAKVUF_MAIN_HEIGHT - 1
+
+
+def test_main_height_override_equal_to_detected(caplog):
+    info = parse_drakvuf_version(
+        _help(f"1.1-{MINIMUM_DRAKVUF_MAIN_HEIGHT}-640e266"),
+        main_height_override=MINIMUM_DRAKVUF_MAIN_HEIGHT,
+    )
+    assert info.main_height_overridden
+    assert "override_drakvuf_main_height" not in caplog.text
+
+
+def test_main_height_override_below_minimum():
+    with pytest.raises(UnsupportedDrakvufVersion, match="from override_drakvuf"):
+        parse_drakvuf_version(
+            _help("1.1-unknown-640e266"),
+            main_height_override=MINIMUM_DRAKVUF_MAIN_HEIGHT - 1,
+        )
+
+
+def test_main_height_override_needs_recognized_header():
+    with pytest.raises(UnsupportedDrakvufVersion, match="not recognized"):
+        parse_drakvuf_version(
+            _help("1.1-f46a733"), main_height_override=MINIMUM_DRAKVUF_MAIN_HEIGHT
+        )
+
+
+def test_unknown_main_height_suggests_override():
+    with pytest.raises(UnsupportedDrakvufVersion, match="override_drakvuf_main_height"):
+        parse_drakvuf_version(_help("1.1-unknown-640e266"))
