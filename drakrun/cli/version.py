@@ -30,7 +30,7 @@ def version():
     xen_version = get_xen_version()
     log.info(
         "Xen version: %s",
-        "%d.%d" % xen_version if xen_version else "unknown (xl info failed)",
+        f"{xen_version[0]}.{xen_version[1]}" if xen_version else "unknown (xl info failed)",
     )
     warn_about_xl_cfg_template()
 

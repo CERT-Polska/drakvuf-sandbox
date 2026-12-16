@@ -256,7 +256,7 @@ class ZfsStorageBackend(StorageBackendBase):
             subprocess.check_output(["zfs", "destroy", "-Rfr", volume_path], stderr=subprocess.STDOUT)
         except subprocess.CalledProcessError as exc:
             log.error(exc.stdout)
-            raise Exception(f"Couldn't delete {volume_path}")
+            raise RuntimeError(f"Couldn't delete {volume_path}")
 
 
 class Qcow2StorageBackend(StorageBackendBase):
@@ -466,7 +466,7 @@ class LvmStorageBackend(StorageBackendBase):
     def rollback_vm_storage(self, vm_id: int) -> None:
         """Rolls back changes and prepares fresh storage for new run of this VM"""
         if vm_id == 0:
-            raise Exception("vm-0 should not be rollbacked")
+            raise RuntimeError("vm-0 should not be rollbacked")
 
         log.info(f"Rolling back changes to vm-{vm_id} disk")
         if self.check_volume_exists(f"vm-{vm_id}"):
@@ -602,7 +602,7 @@ class LvmStorageBackend(StorageBackendBase):
             )
         except subprocess.CalledProcessError as e:
             log.debug(e.output)
-            raise Exception("Could not delete volume")
+            raise RuntimeError("Could not delete volume")
 
 
 REGISTERED_BACKENDS = {

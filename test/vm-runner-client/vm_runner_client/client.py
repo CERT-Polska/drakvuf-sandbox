@@ -14,6 +14,8 @@ from python_socks._proto.socks5 import ReplyCode
 
 from .socks import create_connection, make_session
 
+logger = logging.getLogger(__name__)
+
 
 class VMRunnerConfig:
     RUNNER_API_URL = os.getenv("VM_RUNNER_API_URL")
@@ -116,7 +118,7 @@ class DrakvufVM:
                 if self.is_alive() == alive:
                     return
                 time.sleep(0.5)
-            logging.info(f"Try {tries + 1}/12: Machine still {'not ' if alive else ''}alive")
+            logger.info(f"Try {tries + 1}/12: Machine still {'not ' if alive else ''}alive")
         raise RuntimeError("Machine not reached in expected time")
 
     @staticmethod

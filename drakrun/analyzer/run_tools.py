@@ -59,7 +59,7 @@ def log_activity_watchdog(
                     last_activity_time = time.time()
         except FileNotFoundError:
             pass
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - watchdog must survive transient errors
             logger.debug(f"Watchdog error: {e}")
 
 

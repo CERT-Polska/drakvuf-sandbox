@@ -78,13 +78,13 @@ def find_latest_version() -> str:
     """Find current latest version from version files"""
     current_version = None
 
-    for path in VERSION_FILES:
+    for path, patterns in VERSION_FILES.items():
         if not path.exists():
             raise RuntimeError(f"File {path} is missing in project root dir?")
 
         content = path.read_text()
 
-        for pattern in VERSION_FILES[path]:
+        for pattern in patterns:
             pattern = pattern.replace("$VERSION", VERSION_REGEX)
             version = next(re.finditer(pattern, content)).group("version")
             if current_version is not None and version != current_version:
@@ -146,13 +146,13 @@ def bump_version(new_version: str) -> None:
     def subst_version(repl):
         return repl.string[repl.start(0) : repl.start(1)] + new_version + repl.string[repl.end(1) : repl.end(0)]
 
-    for path in VERSION_FILES:
+    for path, patterns in VERSION_FILES.items():
         if not path.exists():
             raise RuntimeError(f"File {path} is missing in project root dir?")
 
         content = input_files[path] = path.read_text()
 
-        for pattern in VERSION_FILES[path]:
+        for pattern in patterns:
             pattern = pattern.replace("$VERSION", VERSION_REGEX)
             version = next(re.finditer(pattern, content)).group("version")
             content = re.sub(pattern, subst_version, content)
@@ -176,9 +176,9 @@ def bump_version(new_version: str) -> None:
 
     changes = False
 
-    for path in output_files:
+    for path, output_content in output_files.items():
         input_lines = input_files[path].splitlines()
-        output_lines = output_files[path].splitlines()
+        output_lines = output_content.splitlines()
         if input_lines == output_lines:
             continue
         changes = True

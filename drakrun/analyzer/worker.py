@@ -54,9 +54,7 @@ def analysis_job_to_metadata(job: Job) -> AnalysisMetadata:
             "file": job_meta["file"],
             "vm_id": job_meta.get("vm_id"),
             "time_started": (job.started_at.isoformat() if job.started_at is not None else None),
-            "time_execution_started": (
-                job.meta.get("time_execution_started", None)
-            ),
+            "time_execution_started": (job.meta.get("time_execution_started", None)),
             "time_finished": time_finished,
         }
     )

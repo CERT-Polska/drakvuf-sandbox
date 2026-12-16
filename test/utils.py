@@ -1,15 +1,17 @@
 import io
 import logging
 
+logger = logging.getLogger(__name__)
+
 
 def apt_install(c, packages):
     deps = " ".join(packages)
-    logging.info(f"Installing {packages} with apt")
+    logger.info(f"Installing {packages} with apt")
     c.run(f"DEBIAN_FRONTEND=noninteractive apt-get install -y {deps}", in_stream=False)
 
 
 def dpkg_install(c, deb_file):
-    logging.info(f"Installing {deb_file} with dpkg")
+    logger.info(f"Installing {deb_file} with dpkg")
     c.run(f"DEBIAN_FRONTEND=noninteractive dpkg -i {deb_file}", in_stream=False)
 
 

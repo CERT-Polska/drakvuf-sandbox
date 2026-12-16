@@ -103,4 +103,4 @@ def create_vmi_json_profile(vm: VirtualMachine, vmi_info: VmiInfo):
         try:
             extract_dll_profile(injector, dll)
         except Exception:
-            logging.exception(f"Failed to get profile for {dll.path}")
+            log.exception(f"Failed to get profile for {dll.path}")

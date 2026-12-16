@@ -6,7 +6,7 @@ log = logging.getLogger(__name__)
 
 def sanity_check():
     log.info("Checking xen-detect...")
-    proc = subprocess.run("xen-detect -N", shell=True)
+    proc = subprocess.run("xen-detect -N", shell=True, check=False)
 
     if proc.returncode != 1:
         log.error("It looks like the system is not running on Xen. Please reboot your machine into Xen hypervisor.")

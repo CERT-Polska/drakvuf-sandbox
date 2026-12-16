@@ -99,9 +99,12 @@ class ProcessTree:
 
     def get_process_for_evtid(self, pid: int, evtid: int) -> Process | None:
         for process in self.processes:
-            if process.pid == pid:
-                if evtid >= process.evtid_from and ((not process.evtid_to) or evtid <= process.evtid_to):
-                    return process
+            if (
+                process.pid == pid
+                and evtid >= process.evtid_from
+                and ((not process.evtid_to) or evtid <= process.evtid_to)
+            ):
+                return process
         return None
 
     def get_next_process_for_evtid(self, pid: int, evtid: int) -> Process | None:
@@ -183,7 +186,7 @@ def split_commandline(cmdline: str) -> [str]:
     cmdline = cmdline.encode().decode("unicode_escape")
     try:
         return mslex.split(cmdline, check=False, like_cmd=False)
-    except Exception:
+    except Exception:  # noqa: BLE001 - fall back to raw commandline if mslex fails
         # If we fail to parse cmdline, wrap it into list, so we don't
         # lose any information.
         logger.info("Failed to convert commandline to args")

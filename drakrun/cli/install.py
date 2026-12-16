@@ -104,13 +104,13 @@ def install(
     unattended_iso,
 ):
     if unattended_xml and unattended_iso:
-        logging.error("--unattended-xml and --unattended-iso are mutually exclusive")
+        log.error("--unattended-xml and --unattended-iso are mutually exclusive")
         raise click.Abort()
     if storage_backend == "lvm" and lvm_volume_group is None:
-        logging.error("lvm storage backend requires --lvm-volume-group")
+        log.error("lvm storage backend requires --lvm-volume-group")
         raise click.Abort()
     if storage_backend == "zfs" and zfs_tank_name is None:
-        logging.error("zfs storage backend requires --zfs-tank-name")
+        log.error("zfs storage backend requires --zfs-tank-name")
         raise click.Abort()
 
     sanity_check()

@@ -33,7 +33,7 @@ def test_services_running(drakmon_ssh):
             pass
         time.sleep(1.0)
     else:
-        raise Exception("Services down")
+        raise RuntimeError("Services down")
 
 
 def test_web_ui_reachable(drakcore):
@@ -42,7 +42,8 @@ def test_web_ui_reachable(drakcore):
 
 
 def test_sample_analysis(drakcore):
-    task_uuid = drakcore.upload(open("test.exe", "rb"), timeout=120)
+    with open("test.exe", "rb") as sample:
+        task_uuid = drakcore.upload(sample, timeout=120)
 
     # wait until end of analysis
     while True:
@@ -62,4 +63,4 @@ def test_sample_analysis(drakcore):
         if d.get("Method") == "NtCreateFile" and "test.txt" in d.get("FileName"):
             break
     else:
-        raise Exception("No matching entry found")
+        raise RuntimeError("No matching entry found")

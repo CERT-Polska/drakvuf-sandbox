@@ -187,9 +187,9 @@ def cmdline_main():
 
         filter_cmdline.append(f"cat > {f.name}")
 
-        logging.info(f"Filtering IPT stream for CR3: {args.cr3}")
-        subprocess.run(" | ".join(filter_cmdline), shell=True)
+        log.info(f"Filtering IPT stream for CR3: {args.cr3}")
+        subprocess.run(" | ".join(filter_cmdline), shell=True, check=True)
 
-        logging.info("Generating trace disassembly")
+        log.info("Generating trace disassembly")
         ptxed_cmdline = ptxed_cmdline + ["--pt", f.name]
-        subprocess.run(ptxed_cmdline)
+        subprocess.run(ptxed_cmdline, check=True)

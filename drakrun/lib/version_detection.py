@@ -24,6 +24,7 @@ def get_drakvuf_version() -> DrakvufVersionInfo:
             ["drakvuf", "-h"],
             capture_output=True,
             encoding="utf-8",
+            check=True,
         )
     except subprocess.CalledProcessError:
         raise RuntimeError("Failed to execute 'drakvuf -h' command. Make sure you have Drakvuf installed.")

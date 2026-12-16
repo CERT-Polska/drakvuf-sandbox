@@ -150,8 +150,8 @@ def _move_results_to_report(context: PostprocessContext, redis: Redis, job_id: s
             report_data[key] = parsed_data
         except json.JSONDecodeError:
             report_data[key] = data
-        except Exception as e:
-            logger.exception(f"failed to process {key}: {e}")
+        except Exception:
+            logger.exception(f"failed to process {key}")
 
     context.update_report({"karton-analysis-results": report_data})
     redis.delete(redis_key)

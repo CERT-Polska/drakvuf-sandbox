@@ -5,7 +5,7 @@ log = logging.getLogger(__name__)
 
 
 def xen_is_vm_running(vm_name: str) -> bool:
-    result = subprocess.run(["xl", "list", vm_name], capture_output=True)
+    result = subprocess.run(["xl", "list", vm_name], capture_output=True, check=False)
     if result.returncode == 0:
         return True
     elif b"is an invalid domain identifier" in result.stderr:

@@ -51,7 +51,7 @@ def drakshell(vm_id, cmd):
     try:
         drakshell.connect()
         connected = True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - connection probing can fail for many reasons
         log.warning(f"Failed to connect to drakshell: {e!s}")
 
     if not connected:

@@ -214,7 +214,7 @@ class DrakshellInteractiveProcess:
             self._handle_streams()
         except InteractiveProcessExit as e:
             self._exit_code = e.exit_code
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001 - capture worker failure for caller
             self._fatal_error = e
 
     def terminate(self):
@@ -330,7 +330,7 @@ def get_drakshell(vm, injector):
     try:
         drakshell.connect()
         connected = True
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001 - connection probing can fail for many reasons
         log.warning(f"Failed to connect to drakshell: {e!s}")
 
     if not connected:

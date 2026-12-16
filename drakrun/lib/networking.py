@@ -179,7 +179,7 @@ def _setup_iptables_chains() -> None:
 def flush_iptables_chains() -> None:
     rules = ["-F DRAKRUN_INP", "-F DRAKRUN_FWD", "-F DRAKRUN_PRT -t nat"]
     for rule in rules:
-        subprocess.run(f"iptables {rule}", shell=True)
+        subprocess.run(f"iptables {rule}", shell=True, check=False)
 
 
 def delete_iptables_chains() -> None:
@@ -192,7 +192,7 @@ def delete_iptables_chains() -> None:
         "-X DRAKRUN_PRT -t nat",
     ]
     for rule in rules:
-        subprocess.run(f"iptables {rule}", shell=True)
+        subprocess.run(f"iptables {rule}", shell=True, check=False)
 
 
 def start_tcpdump_collector(bridge_name: str, outfile: pathlib.Path) -> subprocess.Popen:
@@ -249,7 +249,7 @@ def stop_dnsmasq(dnsmasq_pidfile: str) -> None:
 
 
 def interface_exists(iface: str) -> bool:
-    proc = subprocess.run(["ip", "link", "show", iface], capture_output=True)
+    proc = subprocess.run(["ip", "link", "show", iface], capture_output=True, check=False)
     return proc.returncode == 0
 
 
@@ -296,7 +296,7 @@ def _setup_vm_network(network_info: NetworkInfo) -> None:
         subprocess.run(f"brctl addbr {bridge_name}", shell=True, capture_output=True, check=True)
         log.info(f"Created bridge {bridge_name}")
     except subprocess.CalledProcessError:
-        raise Exception(f"Failed to create bridge {bridge_name}.")
+        raise RuntimeError(f"Failed to create bridge {bridge_name}.")
     else:
         subprocess.run(
             f"ip addr add {network_info.gateway_address}/{network_info.network_prefix} dev {bridge_name}",
@@ -349,9 +349,9 @@ def delete_vm_bridge(bridge_name: str):
         if b"Cannot find device" in e.stderr:
             log.info(f"Already deleted {bridge_name} bridge")
         else:
-            raise Exception(f"Couldn't deactivate {bridge_name} bridge")
+            raise RuntimeError(f"Couldn't deactivate {bridge_name} bridge")
     else:
-        subprocess.run(f"brctl delbr {bridge_name}", shell=True)
+        subprocess.run(f"brctl delbr {bridge_name}", shell=True, check=False)
         log.info(f"Deleted {bridge_name} bridge")
 
 

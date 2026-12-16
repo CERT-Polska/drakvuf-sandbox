@@ -36,7 +36,7 @@ def get_xen_version() -> tuple[int, int] | None:
 def get_xl_cfg_template_path() -> pathlib.Path:
     try:
         return InstallInfo.load(INSTALL_INFO_PATH).xl_cfg_template
-    except Exception:
+    except Exception:  # noqa: BLE001 - install info may be absent or unreadable
         return XL_CFG_TEMPLATE_PATH
 
 

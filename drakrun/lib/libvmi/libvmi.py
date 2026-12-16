@@ -15,6 +15,7 @@ def get_vmi_kernel_guid(vm_name: str) -> VmiGuidInfo:
         ["vmi-win-guid", "name", vm_name],
         timeout=30,
         capture_output=True,
+        check=False,
     )
 
     output = result.stdout.decode()
@@ -48,7 +49,7 @@ def extract_vmi_offsets(domain: str, kernel_profile_path: pathlib.Path, timeout:
         raise RuntimeError("vmi-win-offsets exited with an error")
     except subprocess.TimeoutExpired:
         raise RuntimeError("vmi-win-offsets timed out")
-    except Exception:
+    except Exception:  # noqa: BLE001 - normalize unexpected tool failures to RuntimeError
         raise RuntimeError("Extracting VMI offsets failed")
 
     return VmiOffsets.from_tool_output(output)
@@ -77,7 +78,7 @@ def extract_explorer_pid(
         raise RuntimeError("get-explorer-pid exited with an error")
     except subprocess.TimeoutExpired:
         raise RuntimeError("get-explorer-pid timed out")
-    except Exception:
+    except Exception:  # noqa: BLE001 - normalize unexpected tool failures to RuntimeError
         raise RuntimeError("Extracting explorer PID failed")
 
     m = re.search(r"explorer\.exe:([0-9]+)", explorer_pid_s)

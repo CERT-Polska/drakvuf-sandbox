@@ -76,8 +76,8 @@ class Screenshotter:
         except asyncio.CancelledError:
             logger.info("Screenshot task was cancelled.")
             # This exception is raised when stop() cancels the task.
-        except Exception as e:
-            logger.exception(f"Error in screenshotter task: {e}")
+        except Exception:
+            logger.exception("Error in screenshotter task")
         finally:
             logger.info("Screenshot task finished.")
 
