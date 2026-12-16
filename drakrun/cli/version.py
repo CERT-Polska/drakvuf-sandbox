@@ -3,6 +3,10 @@ import logging
 import click
 
 from drakrun.lib.config import load_config
+from drakrun.lib.feature_flags import (
+    evaluate_feature_flags,
+    parse_feature_flag_overrides,
+)
 from drakrun.lib.version_detection import (
     DrakvufNotFound,
     UnsupportedDrakvufVersion,
@@ -21,9 +25,11 @@ def version():
     try:
         drakrun_config = load_config().drakrun
         main_height_override = drakrun_config.override_drakvuf_main_height
+        feature_flag_overrides = drakrun_config.override_feature_flags or ""
     except Exception as e:
         log.warning("Configuration not loaded, its overrides are not applied: %s", e)
         main_height_override = None
+        feature_flag_overrides = ""
 
     drakvuf_ok = True
     try:
@@ -52,6 +58,17 @@ def version():
                 drakvuf_version.main_height,
             )
         log.info(" - Debug build: %s", drakvuf_version.debug_build)
+        for state in evaluate_feature_flags(
+            drakvuf_version.main_height,
+            parse_feature_flag_overrides(feature_flag_overrides),
+        ):
+            log.info(
+                " - Feature flag %s (%s): %s, %s",
+                state.flag.value,
+                state.definition.type.value,
+                "active" if state.active else "inactive",
+                state.reason,
+            )
 
     xen_version = get_xen_version()
     log.info(

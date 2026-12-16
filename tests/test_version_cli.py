@@ -129,3 +129,49 @@ def test_invalid_config(xen, monkeypatch, caplog):
     assert overrides == [None]
     assert "Xen version: 4.19" in caplog.text
 
+
+def test_feature_flags_listed(xen, monkeypatch, caplog):
+    from enum import Enum
+
+    from drakrun.lib import drakvuf_compat, feature_flags
+
+    class Flags(Enum):
+        FLAG_STD = "flag_std"
+        FLAG_EXP = "flag_exp"
+
+    monkeypatch.setattr(drakvuf_compat, "FeatureFlags", Flags)
+    monkeypatch.setattr(
+        drakvuf_compat,
+        "FLAGS",
+        [
+            feature_flags.StandardFeatureFlag(
+                Flags.FLAG_STD,
+                min_height=MINIMUM_DRAKVUF_MAIN_HEIGHT + 1,
+                min_commit="0" * 40,
+            ),
+            feature_flags.ExperimentalFeatureFlag(Flags.FLAG_EXP),
+        ],
+    )
+    monkeypatch.setattr(
+        version_cli, "load_config", lambda: _config(overrides="+flag_exp")
+    )
+    version_info = DrakvufVersionInfo(
+        project_version="1.1",
+        main_height=MINIMUM_DRAKVUF_MAIN_HEIGHT,
+        commit="640e266",
+        debug_build=False,
+    )
+    monkeypatch.setattr(
+        version_cli, "get_drakvuf_version", lambda main_height_override: version_info
+    )
+    with caplog.at_level(logging.INFO):
+        result = CliRunner().invoke(version_cli.version)
+    assert result.exit_code == 0
+    assert (
+        "Feature flag flag_std (standard): inactive, engine main height "
+        f"{MINIMUM_DRAKVUF_MAIN_HEIGHT} < {MINIMUM_DRAKVUF_MAIN_HEIGHT + 1}"
+    ) in caplog.text
+    assert (
+        "Feature flag flag_exp (experimental): active, forced on in config"
+        in caplog.text
+    )
