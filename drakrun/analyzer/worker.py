@@ -10,8 +10,8 @@ from rq.exceptions import InvalidJobOperation
 from rq.job import Job, JobStatus
 
 from drakrun.lib.config import RedisConfigSection, load_config
+from drakrun.lib.feature_flags import init_feature_flags
 from drakrun.lib.paths import ANALYSES_DIR, UPLOADS_DIR
-from drakrun.lib.version_detection import get_drakvuf_version
 from drakrun.lib.xl_cfg_check import warn_about_xl_cfg_template
 
 from ..lib.s3_storage import (
@@ -167,8 +167,9 @@ def worker_main(vm_id: int):
     global _WORKER_VM_ID
     _WORKER_VM_ID = vm_id
     config = load_config()
-    # Fail at startup if the installed DRAKVUF engine is not supported
-    get_drakvuf_version(config.drakrun.override_drakvuf_main_height)
+    # Fail at startup if the installed DRAKVUF engine is not supported,
+    # log the feature flags that are active with it
+    init_feature_flags(config)
     warn_about_xl_cfg_template()
     hostname = config.drakrun.worker_hostname or socket.gethostname()
 
