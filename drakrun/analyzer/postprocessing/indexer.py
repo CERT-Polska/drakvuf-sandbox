@@ -14,7 +14,7 @@ logger = logging.getLogger(__name__)
 def index_log_file(
     log_file: pathlib.Path,
     process_tree: ProcessTree,
-    key: str = None,
+    key: str | None = None,
 ):
     index = defaultdict(lambda: {"blocks": [], "values": [], "mapping": []})
     processes = {}
@@ -70,7 +70,7 @@ def index_log_file(
 
 
 def build_log_index(analysis_dir: pathlib.Path, process_tree: ProcessTree) -> bytes:
-    log_index = [dict() for _ in range(len(process_tree.processes))]
+    log_index = [{} for _ in range(len(process_tree.processes))]
     for log_file_path in analysis_dir.glob("*.log"):
         plugin_name = log_file_path.stem
         if plugin_name in ["drakrun", "drakvuf_stderr", "parse_errors"]:
@@ -80,12 +80,12 @@ def build_log_index(analysis_dir: pathlib.Path, process_tree: ProcessTree) -> by
             process_tree,
             key="Method",
         )
-        for proc_seqid in index.keys():
+        for proc_seqid in index:
             log_index[proc_seqid][plugin_name] = index[proc_seqid]
 
     serialized_indexes = []
     serialized_indexes_current = 0
-    index_toc = [dict() for _ in range(len(process_tree.processes))]
+    index_toc = [{} for _ in range(len(process_tree.processes))]
     for proc_seqid, proc_log_index in enumerate(log_index):
         for plugin_name, plugin_index in proc_log_index.items():
             serialized_index = msgpack.packb(plugin_index)

@@ -71,7 +71,7 @@ class AnalysisOptions(BaseModel):
             **{
                 key: (options.get(key) if options.get(key) is not None else defaults_dict[key]) for key in defaults_dict
             },
-            **dict(net_enable=net_enable),
+            "net_enable": net_enable,
         }
 
     @classmethod

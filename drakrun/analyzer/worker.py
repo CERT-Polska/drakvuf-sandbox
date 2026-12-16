@@ -41,7 +41,7 @@ def get_redis_connection(config: RedisConfigSection):
 def analysis_job_to_metadata(job: Job) -> AnalysisMetadata:
     job_status = job.get_status()
     job_meta = job.get_meta()
-    time_finished = job.meta["time_finished"] if "time_finished" in job.meta else None
+    time_finished = job.meta.get("time_finished", None)
     if time_finished is None:
         time_finished = job.ended_at.isoformat() if job.ended_at is not None else None
     return AnalysisMetadata.load_from_dict(
@@ -55,7 +55,7 @@ def analysis_job_to_metadata(job: Job) -> AnalysisMetadata:
             "vm_id": job_meta.get("vm_id"),
             "time_started": (job.started_at.isoformat() if job.started_at is not None else None),
             "time_execution_started": (
-                job.meta["time_execution_started"] if "time_execution_started" in job.meta else None
+                job.meta.get("time_execution_started", None)
             ),
             "time_finished": time_finished,
         }

@@ -146,7 +146,7 @@ def send_analysis_file(
         base_path = ANALYSES_DIR / analysis_id
         path_to_file = check_path(base_path / path, base_path)
         if not path_to_file.exists():
-            return dict(error="Data not found"), 404
+            return {"error": "Data not found"}, 404
         as_attachment = download_name is not None
         return send_file(
             path_to_file,
@@ -161,7 +161,7 @@ def send_analysis_file(
     try:
         if request.range:
             if len(request.range.ranges) > 1:
-                return dict(error="Multiple ranges unsupported"), 400
+                return {"error": "Multiple ranges unsupported"}, 400
             response = s3_client.get_object(
                 Bucket=s3_config.bucket,
                 Key=object_key,
@@ -187,9 +187,9 @@ def send_analysis_file(
             return Response(body.iter_chunks(32 * 1024), mimetype=mimetype, headers=headers)
     except ClientError as e:
         if e.response["Error"]["Code"] == "NoSuchKey":
-            return dict(error="Data not found"), 404
+            return {"error": "Data not found"}, 404
         elif e.response["Error"]["Code"] == "InvalidRange":
-            return dict(error="Invalid range"), 416
+            return {"error": "Invalid range"}, 416
         else:
             raise
 
@@ -244,7 +244,7 @@ def list_analysis_logs(analysis_id: str, s3_config: S3StorageConfigSection):
         base_path = ANALYSES_DIR / analysis_id
         if not base_path.exists():
             raise FileNotFoundError
-        return list([path.name for path in base_path.glob("*.log")])
+        return [path.name for path in base_path.glob("*.log")]
     # S3 handling
     s3_client = get_s3_client(s3_config)
     analysis_key = get_s3_prefix(analysis_id) + "/"

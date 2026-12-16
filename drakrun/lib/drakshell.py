@@ -142,7 +142,7 @@ class Channel:
 
     def sync(self, timeout=3):
         self.send_control(ReqCode.REQ_PING)
-        status, _ = self.recv_response(timeout=timeout)
+        _status, _ = self.recv_response(timeout=timeout)
 
 
 class InteractiveProcessExit(Exception):
@@ -274,7 +274,7 @@ class Drakshell:
 
     def finish(self):
         self.channel.send_control(ReqCode.REQ_FINISH)
-        status, info = self.channel.recv_response(timeout=15)
+        status, _info = self.channel.recv_response(timeout=15)
         if status != RespCode.RESP_FINISH_START:
             raise RuntimeError(f"Drakshell is out of sync: got {status} instead of {RespCode.RESP_FINISH_START}")
 

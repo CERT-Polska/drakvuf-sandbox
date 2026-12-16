@@ -227,7 +227,7 @@ def static_memory_dumps_capa_analysis(
 
         # extract the capabilities within each memory dump, one per thread
         pool = multiprocessing.Pool(processes=worker_pool_processes)
-        yield from pool.starmap(static_capa_analysis, map(lambda dump: (dumps / dump, rules), malware_dumps))
+        yield from pool.starmap(static_capa_analysis, ((dumps / dump, rules) for dump in malware_dumps))
 
 
 def format_capa_address(address: tuple | ca.Address) -> dict:
@@ -269,7 +269,7 @@ def construct_ttp_block(rule: Rule, addresses: list[tuple[ca.Address, Result]]) 
     occurrences = [format_capa_address(address=address) for address, _ in addresses]
     occurrences = [dict(t) for t in {tuple(d.items()) for d in occurrences}]  # remove duplicate addresses
 
-    ttp_block = dict()
+    ttp_block = {}
     ttp_block.update({"name": name})
     ttp_block.update({"mbc": mbc} if mbc else {})
     ttp_block.update({"att&ck": attck} if attck else {})

@@ -1,4 +1,5 @@
 import argparse
+import itertools
 import logging
 import subprocess
 import sys
@@ -23,11 +24,11 @@ from .ipt_utils import (
 
 
 def debug_faults(page_faults):
-    faulted_pages = sorted(set(page_align(get_fault_va(fault)) for fault in page_faults))
+    faulted_pages = sorted({page_align(get_fault_va(fault)) for fault in page_faults})
 
     ranges = []
     current = []
-    for a, b in zip(faulted_pages, faulted_pages[1:]):
+    for a, b in itertools.pairwise(faulted_pages):
         current.append(a)
         if (b - a) == 0x1000:
             continue

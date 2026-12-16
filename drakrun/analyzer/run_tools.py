@@ -82,12 +82,12 @@ def run_drakvuf(
         drakvuf_version_info=drakvuf_version_info,
         extra_args=drakvuf_args,
         **(
-            dict(
-                exec_cmd=exec_parameters.command,
-                shellexec_args=exec_parameters.shellexec_args,
-                start_method=exec_parameters.start_method,
-                working_dir=exec_parameters.working_dir,
-            )
+            {
+                "exec_cmd": exec_parameters.command,
+                "shellexec_args": exec_parameters.shellexec_args,
+                "start_method": exec_parameters.start_method,
+                "working_dir": exec_parameters.working_dir,
+            }
             if exec_parameters
             else {}
         ),

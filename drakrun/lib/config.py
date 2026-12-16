@@ -135,7 +135,7 @@ class DrakrunConfig(BaseSettings):
             preset = dict(self.preset[preset_name])
         global_defaults = dict(self.drakrun)
         return DrakrunDefaultsPresetSection(
-            **{key: (preset[key] if preset[key] is not None else global_defaults[key]) for key in preset.keys()}
+            **{key: (preset[key] if preset[key] is not None else global_defaults[key]) for key in preset}
         )
 
     @classmethod

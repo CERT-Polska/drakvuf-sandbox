@@ -252,9 +252,9 @@ def process_logs(path: ProcessLogsRequestPath):
         with open_seekable_stream(task_uid, "log_index", config.s3) as log_index:
             index = get_log_index_for_process(log_index, seqid, log_type)
             if not index:
-                return dict(error="Data not found"), 404
+                return {"error": "Data not found"}, 404
     except FileNotFoundError:
-        return dict(error="Data not found"), 404
+        return {"error": "Data not found"}, 404
     blocks = index["blocks"]
     filter_values = request.args.getlist("filter[]")
     if filter_values:
@@ -264,7 +264,7 @@ def process_logs(path: ProcessLogsRequestPath):
         blocks = [block for (block, mapping) in zip(index["blocks"], index["mapping"]) if mapping in filter_indices]
     if request.range:
         if len(request.range.ranges) > 1:
-            return dict(error="Multiple ranges unsupported"), 400
+            return {"error": "Multiple ranges unsupported"}, 400
         range_start, range_stop = request.range.ranges[0]
         skip = range_start
         length = (range_stop - range_start + 1) if range_stop is not None else None
@@ -275,7 +275,7 @@ def process_logs(path: ProcessLogsRequestPath):
             scattered_read = scattered_read_file(log_file, blocks, skip=skip, length=length)
             return Response(b"".join(scattered_read), mimetype="text/plain")
     except FileNotFoundError:
-        return dict(error="Data not found"), 404
+        return {"error": "Data not found"}, 404
 
 
 @api.get("/pcap_file/<task_uid>")

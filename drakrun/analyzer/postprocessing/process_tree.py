@@ -333,9 +333,9 @@ def tree_from_log(file: TextIO) -> ProcessTree:
         except json.JSONDecodeError as e:
             logger.warning(f"Line cannot be parsed as JSON\n{e}")
             continue
-        except Exception as e:
+        except Exception:
             logger.warning(f"Failed to process {entry}")
-            raise e
+            raise
     return pstree
 
 

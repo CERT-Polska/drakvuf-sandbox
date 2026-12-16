@@ -9,6 +9,7 @@ extend-exclude = [
 
 [tool.ruff.lint]
 ignore = []
+extend-select = ["E", "F", "W", "I"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["drakrun"]

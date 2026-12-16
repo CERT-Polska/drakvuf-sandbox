@@ -109,9 +109,9 @@ def drop_sample_to_vm(injector: Injector, sample_path: pathlib.Path, target_path
     result = injector.write_file(str(sample_path), target_path)
     try:
         return json.loads(result.stdout)["ProcessName"]
-    except ValueError as e:
+    except ValueError:
         log.error(f"JSON decode error occurred when tried to parse injector's logs. Raw log line: {result.stdout}")
-        raise e
+        raise
 
 
 def extract_archive_on_vm(
