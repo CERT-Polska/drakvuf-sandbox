@@ -7,7 +7,10 @@ DRAKVUF engines are pinned here with pairs of a main height and a commit
 (MINIMUM_DRAKVUF_MAIN_HEIGHT/MINIMUM_DRAKVUF_COMMIT_HASH, min_height/min_commit
 of standard feature flags). The commit is the full hash of a commit on the
 first-parent history of tklengyel/drakvuf main, and the height is its main
-height (git rev-list --count <commit>).
+height (git rev-list --count <commit>). Use the script to get one from the other:
+
+    scripts/drakvuf_main_height.py height <commit>
+    scripts/drakvuf_main_height.py commit <height>
 """
 
 from enum import Enum
