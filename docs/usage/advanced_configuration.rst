@@ -140,6 +140,14 @@ This section defines various analysis parameters.
    * - gzip_syscalls
      - false
      - If enabled, syscall.log is gzipped and not available for direct preview.
+   * - override_drakvuf_main_height
+     - None
+     - Main height of the DRAKVUF engine to use instead of the one it reports, also when it reports ``unknown``.
+       See also "DRAKVUF engine version and feature flags"
+   * - override_feature_flags
+     - None
+     - Feature flags forced on (``+flag``) or off (``-flag``), separated by spaces.
+       See also "DRAKVUF engine version and feature flags"
 
 [capa] section
 ~~~~~~~~~~~~~~
@@ -261,6 +269,37 @@ The following example creates ``extracted_files`` subdirectory to be used by fil
    # ...
    extra_drakvuf_args = {"--disable-sysret" = true, "-D" = "extracted_files"}
    extra_output_subdirs = ["./extracted_files"]
+
+DRAKVUF engine version and feature flags
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+DRAKVUF Sandbox reads the version of the DRAKVUF engine from ``drakvuf -h``. The engine reports its main height:
+the number of commits in the history of the ``main`` branch of DRAKVUF that it was built from. DRAKVUF Sandbox
+doesn't start with an engine older than the minimum supported one, or with an engine that reports its main height
+as ``unknown`` (built without the history of ``main``).
+
+Some features of DRAKVUF Sandbox are behind feature flags:
+
+- standard flags are active when the main height of the engine is at least the height of the DRAKVUF commit
+  that brought the feature,
+- experimental flags are active only when forced on in the configuration.
+
+``drakrun version`` shows the engine version and the state of every flag. Both can be overridden in the
+``[drakrun]`` section:
+
+.. code-block:: toml
+
+    [drakrun]
+    # Use this main height instead of the one reported by the engine (e.g. "unknown")
+    override_drakvuf_main_height = 1509
+    # Force flags off (-) or on (+)
+    override_feature_flags = "-flag_one +flag_two"
+
+The override of the main height takes precedence over the reported one, also for the standard flags and the
+minimum supported version. Overrides of the flags take precedence over everything else.
+
+``scripts/drakvuf_main_height.py`` resolves DRAKVUF commits to main heights and main heights to commits, e.g.
+``scripts/drakvuf_main_height.py height <commit>`` or ``scripts/drakvuf_main_height.py commit <height>``.
 
 Changing post-restore script
 ============================
