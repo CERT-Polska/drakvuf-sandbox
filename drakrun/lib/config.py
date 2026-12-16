@@ -1,7 +1,7 @@
 import pathlib
 from typing import Any, Dict, List, Optional
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 from pydantic_settings import (
     BaseSettings,
     PydanticBaseSettingsSource,
@@ -9,6 +9,7 @@ from pydantic_settings import (
     TomlConfigSettingsSource,
 )
 
+from drakrun.lib.feature_flags import parse_feature_flag_overrides
 from drakrun.lib.paths import CONFIG_PATH, PACKAGE_DIR
 
 DNS_USE_GATEWAY_ADDRESS = "use-gateway-address"
@@ -56,9 +57,19 @@ class DrakrunConfigSection(BaseModel):
     # Don't pick 'shellexec' as the default start method for binaries
     no_shellexec: bool = False
     # Main height of the DRAKVUF engine to use instead of the one it reports
-    # (also when it reports "unknown"). The minimum supported version is
-    # checked against it.
+    # (also when it reports "unknown"). Feature flags and the minimum supported
+    # version are checked against it.
     override_drakvuf_main_height: Optional[int] = Field(default=None, ge=1)
+    # Feature flags forced on ("+flag") or off ("-flag"), separated by spaces,
+    # e.g. "-flag_supports_clr64_profile +flag_supports_shellexec_verb"
+    override_feature_flags: Optional[str] = None
+
+    @field_validator("override_feature_flags")
+    @classmethod
+    def check_feature_flag_overrides(cls, value: Optional[str]) -> Optional[str]:
+        if value is not None:
+            parse_feature_flag_overrides(value)
+        return value
 
 
 class DrakrunDefaultsPresetSection(BaseModel):
