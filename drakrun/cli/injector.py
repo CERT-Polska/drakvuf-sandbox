@@ -18,9 +18,7 @@ from .check_root import check_root
 log = logging.getLogger(__name__)
 
 
-@click.group(
-    name="injector", help="Copy files and execute commands on VM using injector"
-)
+@click.group(name="injector", help="Copy files and execute commands on VM using injector")
 @check_root
 def injector():
     pass
@@ -48,9 +46,7 @@ def copy_file(src, dst):
     src_target, src_path = parse_copy_file_arg(src)
     dst_target, dst_path = parse_copy_file_arg(dst)
     if (src_target is None) == (dst_target is None):
-        click.echo(
-            "Incorrect target, files can be copied between VM and host only", err=True
-        )
+        click.echo("Incorrect target, files can be copied between VM and host only", err=True)
         raise click.Abort()
 
     vm_id = dst_target if dst_target is not None else src_target

@@ -24,10 +24,17 @@ jobs:
   lint_drakrun:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v3
-      - uses: CERT-Polska/lint-python-action@v2
+      - uses: actions/checkout@v4
+      - name: Run ruff
+        uses: astral-sh/ruff-action@v3
         with:
-          python-version: "3.10"
+          version: "0.17.4"
+          args: "check drakrun"
+      - name: Check formatting with ruff
+        uses: astral-sh/ruff-format-action@v3
+        with:
+          version: "0.17.4"
+          args: "--check drakrun"
   build_drakrun_tools:
     runs-on: ubuntu-latest
     container: "debian:bookworm"

@@ -46,9 +46,7 @@ def s3_export(analysis_id, analysis_dir):
     upload_analysis(analysis_id, analysis_path, s3_client, s3_bucket)
 
 
-@s3_storage.command(
-    name="import", help="Import analysis from S3 storage to local storage"
-)
+@s3_storage.command(name="import", help="Import analysis from S3 storage to local storage")
 @click.argument("analysis_id", type=click.UUID)
 @click.option(
     "--analysis-dir",

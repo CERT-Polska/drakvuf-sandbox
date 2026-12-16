@@ -101,8 +101,7 @@ def snapshot_import(input_dir, storage_backend, zfs_tank_name, lvm_volume_group,
 
     if INSTALL_INFO_PATH.exists() and not force:
         click.confirm(
-            "This action is irreversible and will OVERWRITE existing snapshot. "
-            "Are you sure?",
+            "This action is irreversible and will OVERWRITE existing snapshot. Are you sure?",
             abort=True,
         )
 

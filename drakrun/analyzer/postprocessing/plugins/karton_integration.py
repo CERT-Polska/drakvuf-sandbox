@@ -24,34 +24,24 @@ def _collect_analysis_files(analysis_dir: Path) -> Dict[str, Resource]:
     analysis_files: Dict[str, Resource] = {}
     dumps_path = analysis_dir / "dumps.zip"
     if dumps_path.exists():
-        analysis_files["dumps.zip"] = Resource(
-            name="dumps.zip", path=dumps_path.as_posix()
-        )
+        analysis_files["dumps.zip"] = Resource(name="dumps.zip", path=dumps_path.as_posix())
     else:
         logger.warning(f"dumps.zip not found in {analysis_dir}")
 
     pcap_path = analysis_dir / "dump.pcap"
     if pcap_path.exists():
-        analysis_files["dump.pcap"] = Resource(
-            name="dump.pcap", path=pcap_path.as_posix()
-        )
+        analysis_files["dump.pcap"] = Resource(name="dump.pcap", path=pcap_path.as_posix())
     else:
         logger.warning(f"dump.pcap not found in {analysis_dir}")
 
     tlsmon_path = analysis_dir / "tlsmon.log"
     if tlsmon_path.exists():
-        analysis_files["tlsmon.log"] = Resource(
-            name="tlsmon.log", path=tlsmon_path.as_posix()
-        )
+        analysis_files["tlsmon.log"] = Resource(name="tlsmon.log", path=tlsmon_path.as_posix())
     return analysis_files
 
 
 def _try_get_sample_resource(context: PostprocessContext) -> Optional[Resource]:
-    if (
-        context.options
-        and context.options.host_sample_path
-        and context.options.host_sample_path.exists()
-    ):
+    if context.options and context.options.host_sample_path and context.options.host_sample_path.exists():
         sample_resource = Resource(
             name="sample",
             path=context.options.host_sample_path.as_posix(),
@@ -87,9 +77,7 @@ def analyze_in_karton(context: PostprocessContext, timeout: int = 3600) -> None:
         return
 
     sample = _try_get_sample_resource(context)
-    if (
-        not sample
-    ):  # sample should always be available unless running drakrun postprocess
+    if not sample:  # sample should always be available unless running drakrun postprocess
         logger.info("Sample not found, skipping karton postprocessing")
         return
 
@@ -125,9 +113,7 @@ def analyze_in_karton(context: PostprocessContext, timeout: int = 3600) -> None:
     start_time = time.time()
     poll_interval = context.config.karton.poll_interval
 
-    logger.info(
-        f"Waiting for Karton analysis to complete (uid={task.uid}, timeout={timeout}s)"
-    )
+    logger.info(f"Waiting for Karton analysis to complete (uid={task.uid}, timeout={timeout}s)")
     while time.time() - start_time < timeout:
         time.sleep(poll_interval)
         analysis = state.get_analysis(task.uid)
@@ -139,9 +125,7 @@ def analyze_in_karton(context: PostprocessContext, timeout: int = 3600) -> None:
     logger.error(f"Karton analysis timed out after {timeout}s (uid={task.uid})")
 
 
-def _move_results_to_report(
-    context: PostprocessContext, redis: Redis, job_id: str
-) -> None:
+def _move_results_to_report(context: PostprocessContext, redis: Redis, job_id: str) -> None:
     """
     Get karton results from redis (uploaded in api/karton_results_upload)
     and store them in report under karton-analysis-results, then delete from redis

@@ -34,9 +34,7 @@ def process_graceful_exit(proc: subprocess.Popen, termination_timeout: int = 5):
 
 
 def run_tcpdump(network_info: NetworkInfo, output_file: pathlib.Path):
-    return process_graceful_exit(
-        start_tcpdump_collector(network_info.bridge_name, output_file)
-    )
+    return process_graceful_exit(start_tcpdump_collector(network_info.bridge_name, output_file))
 
 
 def log_activity_watchdog(
@@ -48,7 +46,6 @@ def log_activity_watchdog(
     last_activity_time = time.time()
 
     while not stop_event.wait(timeout=5):
-
         try:
             current_size = output_file.stat().st_size
 
@@ -59,9 +56,7 @@ def log_activity_watchdog(
                 inactive_duration = time.time() - last_activity_time
 
                 if inactive_duration > inactivity_threshold:
-                    logger.warning(
-                        f"DRAKVUF output inactive for {inactive_duration} - possible VM crash"
-                    )
+                    logger.warning(f"DRAKVUF output inactive for {inactive_duration} - possible VM crash")
                     last_activity_time = time.time()
         except FileNotFoundError:
             pass
@@ -110,9 +105,7 @@ def run_drakvuf(
 
     try:
         with output_file.open("wb") as output, output_err_file.open("wb") as output_err:
-            drakvuf = subprocess.Popen(
-                drakvuf_cmdline, stdout=output, stderr=output_err, cwd=drakvuf_cwd
-            )
+            drakvuf = subprocess.Popen(drakvuf_cmdline, stdout=output, stderr=output_err, cwd=drakvuf_cwd)
             with process_graceful_exit(drakvuf):
                 yield drakvuf
     finally:

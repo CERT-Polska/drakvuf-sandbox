@@ -29,9 +29,7 @@ def get_vmi_kernel_guid(vm_name: str) -> VmiGuidInfo:
     return VmiGuidInfo(version.group(1), pdb_guid.group(1), kernel_filename.group(1))
 
 
-def extract_vmi_offsets(
-    domain: str, kernel_profile_path: pathlib.Path, timeout: int = 30
-) -> VmiOffsets:
+def extract_vmi_offsets(domain: str, kernel_profile_path: pathlib.Path, timeout: int = 30) -> VmiOffsets:
     """Call vmi-win-offsets helper and obtain VmiOffsets values"""
     try:
         output = subprocess.check_output(
@@ -64,9 +62,7 @@ def extract_explorer_pid(
 ):
     pid_tool = PACKAGE_TOOLS_PATH / "get-explorer-pid"
     if not pid_tool.exists():
-        raise RuntimeError(
-            "get-explorer-pid not found, draktools package is not built with tools"
-        )
+        raise RuntimeError("get-explorer-pid not found, draktools package is not built with tools")
     try:
         explorer_pid_s = subprocess.check_output(
             [

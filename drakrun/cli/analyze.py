@@ -176,9 +176,7 @@ def analyze(
 
     if sample is not None:
         sample = pathlib.Path(sample)
-        file_metadata = FileMetadata.evaluate(
-            file_path=sample, file_name=target_filename
-        )
+        file_metadata = FileMetadata.evaluate(file_path=sample, file_name=target_filename)
     else:
         file_metadata = None
 
@@ -210,9 +208,7 @@ def analyze(
         options.guest_target_directory = pathlib.PureWindowsPath(target_filepath)
 
     if guest_working_directory is not None:
-        options.guest_working_directory = pathlib.PureWindowsPath(
-            guest_working_directory
-        )
+        options.guest_working_directory = pathlib.PureWindowsPath(guest_working_directory)
 
     metadata = AnalysisMetadata(
         id=output_dir.name,

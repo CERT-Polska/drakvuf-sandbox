@@ -100,9 +100,7 @@ class ProcessTree:
     def get_process_for_evtid(self, pid: int, evtid: int) -> Optional[Process]:
         for process in self.processes:
             if process.pid == pid:
-                if evtid >= process.evtid_from and (
-                    (not process.evtid_to) or evtid <= process.evtid_to
-                ):
+                if evtid >= process.evtid_from and ((not process.evtid_to) or evtid <= process.evtid_to):
                     return process
         return None
 
@@ -113,16 +111,12 @@ class ProcessTree:
                 process.pid == pid
                 and process.evtid_from is not None
                 and process.evtid_from > evtid
-                and (
-                    next_process is None or process.evtid_from < next_process.evtid_from
-                )
+                and (next_process is None or process.evtid_from < next_process.evtid_from)
             ):
                 next_process = process
         return next_process
 
-    def get_process_started_before(
-        self, pid: int, timestamp: float
-    ) -> Optional[Process]:
+    def get_process_started_before(self, pid: int, timestamp: float) -> Optional[Process]:
         """
         Get the most recent process with given PID that was started
         not later than the given time. It may have exited before that time.
@@ -196,9 +190,7 @@ def split_commandline(cmdline: str) -> [str]:
         return [cmdline]
 
 
-def parse_nt_create_user_process_entry(
-    pstree: ProcessTree, entry: Dict[str, Any]
-) -> None:
+def parse_nt_create_user_process_entry(pstree: ProcessTree, entry: Dict[str, Any]) -> None:
     # NtCreateUserProcess method is used to create processes from Vista+.
     if int(entry["Status"], 16) != 0:
         # Ignore unsuccessful entries.
@@ -224,9 +216,7 @@ def parse_nt_create_user_process_entry(
     )
 
 
-def parse_nt_create_process_ex_entry(
-    pstree: ProcessTree, entry: Dict[str, Any]
-) -> None:
+def parse_nt_create_process_ex_entry(pstree: ProcessTree, entry: Dict[str, Any]) -> None:
     # NtCreateProcessEx method was used to create processes up to Windows XP.
     if int(entry["Status"], 16) != 0:
         # Ignore unsuccessful entries.
@@ -250,9 +240,7 @@ def parse_nt_create_process_ex_entry(
     )
 
 
-def parse_mm_clean_process_address_space_entry(
-    pstree: ProcessTree, entry: Dict[str, Any]
-) -> None:
+def parse_mm_clean_process_address_space_entry(pstree: ProcessTree, entry: Dict[str, Any]) -> None:
     pid = entry["ExitPid"]
     evtid = int(entry["EventUID"], 16)
     p = pstree.get_process(pid)
@@ -273,16 +261,12 @@ def parse_mm_terminate_process(pstree: ProcessTree, entry: Dict[str, Any]):
         killer_pid = entry["PID"]
     p = pstree.get_process(pid)
     if p is None:
-        logger.warning(
-            f"Process not found at the process termination request (PID: {pid})"
-        )
+        logger.warning(f"Process not found at the process termination request (PID: {pid})")
         return
     if killer_pid is not None:
         killer = pstree.get_process(killer_pid)
         if killer is None:
-            logger.warning(
-                f"Process not found at the NtTerminateProcess call time (PID: {killer_pid})"
-            )
+            logger.warning(f"Process not found at the NtTerminateProcess call time (PID: {killer_pid})")
         p.killed_by = killer.seqid
     p.exit_code = int(entry["ExitStatus"], 16)
     p.exit_code_str = entry["ExitStatusStr"]
@@ -339,9 +323,7 @@ def tree_from_log(file: TextIO) -> ProcessTree:
                     ppid = entry["PPID"]
                     process = pstree.get_process(pid)
                     if process is None:
-                        logger.warning(
-                            f"Found log for process not yet in process tree: {entry}"
-                        )
+                        logger.warning(f"Found log for process not yet in process tree: {entry}")
                         parse_unknown_process_entry(pstree, entry)
                     elif process.ts_to is None and process.ppid != ppid:
                         # Found elevated process: rebind to another parent
@@ -363,9 +345,7 @@ def tree_from_dict(tree_dict: List[Dict[str, Any]]) -> ProcessTree:
     """
     process_tree = ProcessTree()
 
-    def parse_children(
-        children: List[Dict[str, Any]], parent: Optional[Process] = None
-    ):
+    def parse_children(children: List[Dict[str, Any]], parent: Optional[Process] = None):
         for entry in children:
             process = Process(
                 seqid=entry["seqid"],

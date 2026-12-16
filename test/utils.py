@@ -25,7 +25,7 @@ def get_hypervisor_type(c):
 
 def get_service_info(c, service):
     lines = c.run(f"systemctl show {service}", hide="out").stdout.splitlines()
-    return dict(map(lambda l: l.split("=", maxsplit=1), lines))
+    return dict(map(lambda line: line.split("=", maxsplit=1), lines))
 
 
 class Drakcore:
@@ -40,7 +40,7 @@ class Drakcore:
         return self.session.post(f"{self.host}{endpoint}", *args, **kwargs)
 
     def upload(self, sample, timeout):
-        response = self.post(f"upload", files={"file": sample}, data={"timeout": timeout})
+        response = self.post("upload", files={"file": sample}, data={"timeout": timeout})
         response.raise_for_status()
         return response.json()["task_uid"]
 

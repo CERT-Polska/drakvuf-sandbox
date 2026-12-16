@@ -37,3 +37,13 @@ clean:
 .PHONY: install
 install: all
 	pip install dist/*.whl
+
+.PHONY: lint
+lint:
+	ruff check drakrun
+	ruff format --check drakrun
+
+.PHONY: lint-fix
+lint-fix:
+	ruff check --fix drakrun
+	ruff format drakrun

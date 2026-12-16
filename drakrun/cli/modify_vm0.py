@@ -79,9 +79,7 @@ def commit_modify_vm0():
     log.info("Profile successfully created")
 
 
-@modify_vm0.command(
-    name="rollback", help="Rollback changes made during vm-0 modification"
-)
+@modify_vm0.command(name="rollback", help="Rollback changes made during vm-0 modification")
 def rollback_modify_vm0():
     config = load_config()
     install_info = InstallInfo.load(INSTALL_INFO_PATH)

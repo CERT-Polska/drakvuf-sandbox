@@ -1,9 +1,9 @@
-import time
 import json
-import pytest
+import time
 
-from utils import get_hypervisor_type, get_service_info, Drakcore
+import pytest
 from conftest import DRAKMON_SERVICES
+from utils import Drakcore, get_hypervisor_type, get_service_info
 
 
 @pytest.fixture

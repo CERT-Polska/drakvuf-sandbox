@@ -12,9 +12,7 @@ def get_ttps_info(context: PostprocessContext) -> None:
         pid_occurrences = data["occurrences"]
         processes = []
         for process in pid_occurrences:
-            process = process_tree.get_process_by_pid_ppid(
-                process["pid"], process["ppid"]
-            )
+            process = process_tree.get_process_by_pid_ppid(process["pid"], process["ppid"])
             if process:
                 processes.append(process.seqid)
         return {

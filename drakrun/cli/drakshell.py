@@ -56,9 +56,7 @@ def drakshell(vm_id, cmd):
 
     if not connected:
         log.info("Injecting drakshell...")
-        drakshell_path = (
-            (PACKAGE_TOOLS_PATH / "drakshell" / "drakshell").resolve().as_posix()
-        )
+        drakshell_path = (PACKAGE_TOOLS_PATH / "drakshell" / "drakshell").resolve().as_posix()
         injector.inject_shellcode(drakshell_path)
         log.info("Injected. Trying to connect.")
         time.sleep(1)

@@ -19,9 +19,7 @@ from .screenshot_metadata import screenshot_metadata
 from .split_drakmon_log import split_drakmon_log
 
 POSTPROCESS_PLUGINS = [
-    PostprocessPlugin(
-        function=split_drakmon_log, requires=["drakmon.log"], generates=[]
-    ),
+    PostprocessPlugin(function=split_drakmon_log, requires=["drakmon.log"], generates=[]),
     PostprocessPlugin(
         function=generate_wireshark_key_file,
         requires=["tlsmon.log"],
@@ -91,7 +89,5 @@ POSTPROCESS_PLUGINS = [
         requires=["report.json"],
         generates=["report.html"],
     ),
-    PostprocessPlugin(
-        function=index_logs, requires=["process_tree.json"], generates=["log_index"]
-    ),
+    PostprocessPlugin(function=index_logs, requires=["process_tree.json"], generates=["log_index"]),
 ]

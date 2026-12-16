@@ -54,13 +54,9 @@ def analysis_job_to_metadata(job: Job) -> AnalysisMetadata:
             "options": job_meta["options"],
             "file": job_meta["file"],
             "vm_id": job_meta.get("vm_id"),
-            "time_started": (
-                job.started_at.isoformat() if job.started_at is not None else None
-            ),
+            "time_started": (job.started_at.isoformat() if job.started_at is not None else None),
             "time_execution_started": (
-                job.meta["time_execution_started"]
-                if "time_execution_started" in job.meta
-                else None
+                job.meta["time_execution_started"] if "time_execution_started" in job.meta else None
             ),
             "time_finished": time_finished,
         }
@@ -114,9 +110,7 @@ def worker_analyze(options: AnalysisOptions):
     def substatus_callback(substatus: AnalysisSubstatus, updated_options: bool = False):
         job.meta["substatus"] = substatus.value
         if substatus == AnalysisSubstatus.analyzing:
-            metadata.time_execution_started = datetime.datetime.now(
-                datetime.timezone.utc
-            ).isoformat()
+            metadata.time_execution_started = datetime.datetime.now(datetime.timezone.utc).isoformat()
             job.meta["time_execution_started"] = metadata.time_execution_started
         if updated_options:
             job.meta["options"] = options.to_dict(exclude_none=True)
@@ -133,9 +127,7 @@ def worker_analyze(options: AnalysisOptions):
 
     job_success = True
     try:
-        extra_metadata = analyze_file(
-            vm_id, output_dir, metadata, substatus_callback=substatus_callback
-        )
+        extra_metadata = analyze_file(vm_id, output_dir, metadata, substatus_callback=substatus_callback)
         job.meta.update({"extra_metadata": extra_metadata})
         metadata.model_extra.update(extra_metadata)
         job.save_meta()
@@ -148,9 +140,7 @@ def worker_analyze(options: AnalysisOptions):
         file_handler.close()
 
         metadata.status = "finished" if job_success else "failed"
-        metadata.time_finished = datetime.datetime.now(
-            datetime.timezone.utc
-        ).isoformat()
+        metadata.time_finished = datetime.datetime.now(datetime.timezone.utc).isoformat()
         job.meta["time_finished"] = metadata.time_finished
         job.save_meta()
 
@@ -209,13 +199,7 @@ def get_analyses_list(connection: Redis) -> List[Job]:
         queue.failed_job_registry,
     ]:
         job_ids = job_registry.get_job_ids()
-        jobs.extend(
-            [
-                job
-                for job in Job.fetch_many(job_ids, connection=connection)
-                if job is not None
-            ]
-        )
+        jobs.extend([job for job in Job.fetch_many(job_ids, connection=connection) if job is not None])
     return sorted(jobs, key=lambda job: job.enqueued_at, reverse=True)
 
 

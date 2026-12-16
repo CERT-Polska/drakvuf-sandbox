@@ -25,9 +25,7 @@ def split_drakmon_log(context: PostprocessContext) -> None:
                 plugin = obj.get("Plugin", "unknown")
 
                 if plugin not in plugin_files:
-                    plugin_files[plugin] = (
-                        drakmon_log_path.with_name(f"{plugin}.log")
-                    ).open("w")
+                    plugin_files[plugin] = (drakmon_log_path.with_name(f"{plugin}.log")).open("w")
 
                 plugin_file = plugin_files[plugin]
                 plugin_file.write(json.dumps(obj) + "\n")

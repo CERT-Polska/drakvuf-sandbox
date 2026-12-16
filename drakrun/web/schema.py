@@ -17,31 +17,17 @@ class UploadFileForm(BaseModel):
     file_name: Optional[str] = Field(default=None, description="Target file name")
     file_path: Optional[str] = Field(default=None, description="Target file path")
     start_command: Optional[str] = Field(default=None, description="Start command")
-    start_method: Optional[StartMethod] = Field(
-        default=None, description="Start method"
-    )
-    start_working_dir: Optional[str] = Field(
-        default=None, description="Start working directory"
-    )
-    plugins: Optional[List[str]] = Field(
-        default=None, description="Plugins to use (in JSON array string)"
-    )
+    start_method: Optional[StartMethod] = Field(default=None, description="Start method")
+    start_working_dir: Optional[str] = Field(default=None, description="Start working directory")
+    plugins: Optional[List[str]] = Field(default=None, description="Plugins to use (in JSON array string)")
     preset: Optional[str] = Field(default=None, description="Analysis settings preset")
-    no_internet: Optional[bool] = Field(
-        default=False, description="Disable Internet connection"
-    )
-    no_screenshots: Optional[bool] = Field(
-        default=False, description="Disable screenshots"
-    )
-    extract_archive: Optional[bool] = Field(
-        default=False, description="Sample is an archive, extract it"
-    )
+    no_internet: Optional[bool] = Field(default=False, description="Disable Internet connection")
+    no_screenshots: Optional[bool] = Field(default=False, description="Disable screenshots")
+    extract_archive: Optional[bool] = Field(default=False, description="Sample is an archive, extract it")
     archive_entry_path: Optional[str] = Field(
         default=None, description="Path inside archive to execute (for archive mode)"
     )
-    archive_password: Optional[str] = Field(
-        default=None, description="Archive password"
-    )
+    archive_password: Optional[str] = Field(default=None, description="Archive password")
 
 
 class UploadAnalysisResponse(BaseModel):
@@ -51,20 +37,16 @@ class UploadAnalysisResponse(BaseModel):
 class AnalysisResponse(BaseModel):
     id: str = Field(description="Unique analysis ID")
     status: str = Field(description="Analysis status")
-    time_started: Optional[str] = Field(
-        default=None, description="Analysis start time in ISO format"
-    )
-    time_ended: Optional[str] = Field(
-        default=None, description="Analysis end time in ISO format"
-    )
+    time_started: Optional[str] = Field(default=None, description="Analysis start time in ISO format")
+    time_ended: Optional[str] = Field(default=None, description="Analysis end time in ISO format")
 
 
 AnalysisListResponse = RootModel[List[AnalysisResponse]]
 
 
 class AnalysisRequestPath(BaseModel):
-    task_uid: Annotated[str, AfterValidator(lambda x: str(uuid.UUID(x, version=4)))] = (
-        Field(description="Unique analysis ID")
+    task_uid: Annotated[str, AfterValidator(lambda x: str(uuid.UUID(x, version=4)))] = Field(
+        description="Unique analysis ID"
     )
 
 
@@ -97,9 +79,9 @@ class KartonResultsUploadForm(BaseModel):
 
 
 class KartonResultsUploadPath(BaseModel):
-    analysis_id: Annotated[
-        str, AfterValidator(lambda x: str(uuid.UUID(x, version=4)))
-    ] = Field(description="Unique analysis ID")
+    analysis_id: Annotated[str, AfterValidator(lambda x: str(uuid.UUID(x, version=4)))] = Field(
+        description="Unique analysis ID"
+    )
 
 
 class KartonResultsUploadResponse(BaseModel):

@@ -83,9 +83,7 @@ class SeekableStreamingBody:
         # If it's impossible to seek within readahead, restart stream
         self.body.close()
         try:
-            self.body = self.s3_client.get_object(
-                Bucket=self.s3_bucket, Key=self.key, Range=f"bytes={offset}-"
-            )["Body"]
+            self.body = self.s3_client.get_object(Bucket=self.s3_bucket, Key=self.key, Range=f"bytes={offset}-")["Body"]
         except ClientError as e:
             if e.response["Error"]["Code"] == "InvalidRange":
                 # We have reached the end of the stream
@@ -123,9 +121,7 @@ def read_analysis_file(analysis_id: str, path: str, s3_config: S3StorageConfigSe
         s3_client = get_s3_client(s3_config)
         object_key = get_s3_prefix(analysis_id) + "/" + path
         try:
-            data = s3_client.get_object(Bucket=s3_config.bucket, Key=object_key)[
-                "Body"
-            ].read()
+            data = s3_client.get_object(Bucket=s3_config.bucket, Key=object_key)["Body"].read()
         except ClientError as e:
             if e.response["Error"]["Code"] == "NoSuchKey":
                 raise FileNotFoundError from e
@@ -189,9 +185,7 @@ def send_analysis_file(
             if download_name is not None:
                 headers["Content-Disposition"] = f"attachment; filename={download_name}"
             body = response["Body"]
-            return Response(
-                body.iter_chunks(32 * 1024), mimetype=mimetype, headers=headers
-            )
+            return Response(body.iter_chunks(32 * 1024), mimetype=mimetype, headers=headers)
     except ClientError as e:
         if e.response["Error"]["Code"] == "NoSuchKey":
             return dict(error="Data not found"), 404
@@ -202,9 +196,7 @@ def send_analysis_file(
 
 
 @contextlib.contextmanager
-def open_seekable_stream(
-    analysis_id: str, path: str, s3_config: S3StorageConfigSection
-):
+def open_seekable_stream(analysis_id: str, path: str, s3_config: S3StorageConfigSection):
     if not is_s3_enabled(s3_config):
         base_path = ANALYSES_DIR / analysis_id
         path_to_file = check_path(base_path / path, base_path)
@@ -224,33 +216,23 @@ def open_seekable_stream(
                 raise FileNotFoundError from e
             else:
                 raise
-        file = SeekableStreamingBody(
-            s3_client, s3_bucket=s3_config.bucket, key=object_key, body=body
-        )
+        file = SeekableStreamingBody(s3_client, s3_bucket=s3_config.bucket, key=object_key, body=body)
         try:
             yield file
         finally:
             file.close()
 
 
-def list_analysis_files(
-    analysis_id: str, s3_config: S3StorageConfigSection
-) -> list[str]:
+def list_analysis_files(analysis_id: str, s3_config: S3StorageConfigSection) -> list[str]:
     if not is_s3_enabled(s3_config):
         base_path = ANALYSES_DIR / analysis_id
         if not base_path.exists():
             raise FileNotFoundError
-        return [
-            path.relative_to(base_path).as_posix()
-            for path in base_path.rglob("*")
-            if path.is_file()
-        ]
+        return [path.relative_to(base_path).as_posix() for path in base_path.rglob("*") if path.is_file()]
     # S3 handling
     s3_client = get_s3_client(s3_config)
     analysis_key = get_s3_prefix(analysis_id) + "/"
-    response = s3_client.list_objects_v2(Bucket=s3_config.bucket, Prefix=analysis_key)[
-        "Contents"
-    ]
+    response = s3_client.list_objects_v2(Bucket=s3_config.bucket, Prefix=analysis_key)["Contents"]
     keys = []
     for obj in response:
         object_name = obj["Key"][len(analysis_key) :]
@@ -267,9 +249,7 @@ def list_analysis_logs(analysis_id: str, s3_config: S3StorageConfigSection):
     # S3 handling
     s3_client = get_s3_client(s3_config)
     analysis_key = get_s3_prefix(analysis_id) + "/"
-    response = s3_client.list_objects_v2(Bucket=s3_config.bucket, Prefix=analysis_key)[
-        "Contents"
-    ]
+    response = s3_client.list_objects_v2(Bucket=s3_config.bucket, Prefix=analysis_key)["Contents"]
     keys = []
     for obj in response:
         object_name = obj["Key"].split("/")[-1]

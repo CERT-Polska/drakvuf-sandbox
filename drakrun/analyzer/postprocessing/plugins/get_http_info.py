@@ -187,9 +187,7 @@ def get_http_info(context: PostprocessContext) -> None:
         request_data = {k: v for k, v in request.items() if k != "connection" and v}
         connection = request["connection"]
         session = connection.get("session", {})
-        request_data.update(
-            {k: v for k, v in connection.items() if k != "session" and v}
-        )
+        request_data.update({k: v for k, v in connection.items() if k != "session" and v})
         request_data.update({k: v for k, v in session.items() if v})
         request_data["process_seqid"] = handle[0]
         requests.append(request_data)
@@ -198,8 +196,7 @@ def get_http_info(context: PostprocessContext) -> None:
         {
             "http_requests": requests,
             "cracked_urls": [
-                {"url": url, "process_seqids": list(processes)}
-                for url, processes in cracked_urls.items()
+                {"url": url, "process_seqids": list(processes)} for url, processes in cracked_urls.items()
             ],
         }
     )

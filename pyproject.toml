@@ -1,11 +1,13 @@
-[tool.isort]
-profile = "black"
-skip_glob = ["drakrun/data/**/*", "drakrun/tools/**/*", "drakrun/web/frontend/**/*"]
+[tool.ruff]
+line-length = 120
+extend-exclude = [
+    "drakrun/data",
+    "drakrun/tools",
+    "drakrun/web/frontend",
+]
 
-[tool.black]
-exclude = "drakrun/(data|tools|web/frontend)"
+[tool.ruff.lint]
+select = ["E", "F", "W", "I"]
 
-[tool.lint-python]
-lint-version = "2"
-source = "./drakrun"
-use-mypy = false
+[tool.ruff.lint.isort]
+known-first-party = ["drakrun"]

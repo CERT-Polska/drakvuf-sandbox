@@ -1,14 +1,12 @@
-import os
 import logging
-import time
+import os
 import subprocess
-import pytest
-
+import time
 from pathlib import Path
-from invoke.exceptions import UnexpectedExit
-from vm_runner_client import DrakvufVM
 
+import pytest
 from utils import apt_install
+from vm_runner_client import DrakvufVM
 
 logging.basicConfig(level=logging.INFO)
 
@@ -84,7 +82,7 @@ def drakmon_setup():
     drakvuf_vm.wait_for_state(alive=True)
 
     with drakvuf_vm.connect_ssh() as ssh:
-        for deb in (drakvuf_sandbox_whls + drakvuf_debs):
+        for deb in drakvuf_sandbox_whls + drakvuf_debs:
             logging.info("Uploading %s", deb.name)
             ssh.put(deb.as_posix())
 
@@ -117,23 +115,39 @@ def drakmon_setup():
 
     with drakvuf_vm.connect_ssh() as ssh:
         ssh.run("apt-get --allow-releaseinfo-change update", in_stream=False)
-        apt_install(ssh, ["redis-server", "python3", "python3-pip", "python3-venv", "git", "dnsmasq", "bridge-utils"])
+        apt_install(
+            ssh,
+            [
+                "redis-server",
+                "python3",
+                "python3-pip",
+                "python3-venv",
+                "git",
+                "dnsmasq",
+                "bridge-utils",
+            ],
+        )
         logging.info("Setting up pip and virtualenv")
-        ssh.run(f"DEBIAN_FRONTEND=noninteractive pip3 install --upgrade pip", in_stream=False)
-        ssh.run(f"DEBIAN_FRONTEND=noninteractive python3 -m venv /root/venv", in_stream=False)
+        ssh.run("DEBIAN_FRONTEND=noninteractive pip3 install --upgrade pip", in_stream=False)
+        ssh.run("DEBIAN_FRONTEND=noninteractive python3 -m venv /root/venv", in_stream=False)
 
         for d in drakvuf_sandbox_whls:
-            ssh.run(f"DEBIAN_FRONTEND=noninteractive /root/venv/bin/pip install ./{d.name}", in_stream=False)
+            ssh.run(
+                f"DEBIAN_FRONTEND=noninteractive /root/venv/bin/pip install ./{d.name}",
+                in_stream=False,
+            )
 
         # Import snapshot
         assert SNAPSHOT_VERSION is not None
-        ssh.run(f"/root/venv/bin/draksetup install-minio")
-        ssh.run(f"/root/venv/bin/draksetup init --unattended")
-        ssh.run(f'DRAKRUN_MINIO_ADDRESS="{MINIO_HOST}" '
-                f'DRAKRUN_MINIO_SECURE=0 '
-                f'DRAKRUN_MINIO_ACCESS_KEY="{MINIO_ACCESS_KEY}" '
-                f'DRAKRUN_MINIO_SECRET_KEY="{MINIO_SECRET_KEY}" '
-                f'/root/venv/bin/draksetup snapshot import --bucket snapshots --name {SNAPSHOT_VERSION} --full')
+        ssh.run("/root/venv/bin/draksetup install-minio")
+        ssh.run("/root/venv/bin/draksetup init --unattended")
+        ssh.run(
+            f'DRAKRUN_MINIO_ADDRESS="{MINIO_HOST}" '
+            f"DRAKRUN_MINIO_SECURE=0 "
+            f'DRAKRUN_MINIO_ACCESS_KEY="{MINIO_ACCESS_KEY}" '
+            f'DRAKRUN_MINIO_SECRET_KEY="{MINIO_SECRET_KEY}" '
+            f"/root/venv/bin/draksetup snapshot import --bucket snapshots --name {SNAPSHOT_VERSION} --full"
+        )
 
         # Shut up QEMU
         ssh.run("ln -s /dev/null /root/SW_DVD5_Win_Pro_7w_SP1_64BIT_Polish_-2_MLF_X17-59386.ISO")
