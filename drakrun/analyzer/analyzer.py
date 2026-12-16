@@ -178,22 +178,13 @@ def analyze_file(
     kernel_profile_path = VMI_KERNEL_PROFILE_PATH.as_posix()
     options = metadata.options
 
-    drakvuf_version_info = get_drakvuf_version()
-    shellexec_supported = drakvuf_version_info.supports_shellexec_verb
+    # Fails if the installed DRAKVUF engine is not supported
+    get_drakvuf_version(config.drakrun.override_drakvuf_main_height)
     # ShellExecute is able to auto-elevate binary in case of ERROR_ELEVATION_REQUIRED
-    # so if Drakvuf implements the improved shellexec injection: it should be
-    # our first choice for binaries
+    # so it should be our first choice for binaries
     preferred_start_method: StartMethod = (
-        "shellexec"
-        if shellexec_supported and not config.drakrun.no_shellexec
-        else "createproc"
+        "createproc" if config.drakrun.no_shellexec else "shellexec"
     )
-
-    if options.start_method == "runas" and not shellexec_supported:
-        raise RuntimeError(
-            "Installed DRAKVUF version doesn't support custom ShellExecute verbs "
-            "required for executing samples with elevated privileges."
-        )
 
     prepare_output_dir(output_dir, options)
 
@@ -342,15 +333,12 @@ def analyze_file(
 
                 # At this point:
                 # - createproc always use CreateProcess method
-                # - shellexec uses CreateProcess combined with "cmd /c start"
-                #   in case of old Drakvuf version or ShellExecuteEx
-                # - runas requires Drakvuf version that implements ShellExecuteEx
-                #   and verbs
+                # - shellexec uses ShellExecuteEx
+                # - runas uses ShellExecuteEx with the "runas" verb
                 exec_parameters = make_exec_parameters(
                     options.start_command,
                     start_method,
                     str(options.guest_working_directory),
-                    shellexec_supported,
                 )
                 # At this point options object is used only to visualize
                 # the started command in metadata. Actual execution parameters are
@@ -387,7 +375,6 @@ def analyze_file(
                     output_file=drakmon_file,
                     output_err_file=drakvuf_err_file,
                     drakvuf_args=drakvuf_args,
-                    drakvuf_version_info=drakvuf_version_info,
                     exec_parameters=exec_parameters,
                     drakvuf_cwd=output_dir,
                 ) as drakvuf,

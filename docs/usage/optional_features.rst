@@ -166,7 +166,7 @@ If you want to start a new process, use ``exec`` command:
 .. code-block:: console
 
   $ drakrun injector exec calc.exe
-  DRAKVUF injector v1.1-9833fa5 Copyright (C) 2014-2024 Tamas K Lengyel
+  DRAKVUF injector v1.1-1509-640e266 Copyright (C) 2014-2024 Tamas K Lengyel
   {"Plugin": "inject", "TimeStamp": "1753205233.513920", "Method": "CreateProc", "Status": "Success", "ProcessName": "calc.exe", "Arguments": "", "InjectedPid": 1428, "InjectedTid": 5648}
 
 
@@ -186,7 +186,7 @@ We can easily use it to launch DRAKVUF with "procmon" plugin to test if it works
 .. code-block:: console
 
   $ $(drakrun drakvuf-cmdline) -a procmon
-  1753206195.266065 DRAKVUF v1.1-9833fa5 Copyright (C) 2014-2024 Tamas K Lengyel
+  1753206195.266065 DRAKVUF v1.1-1509-640e266 Copyright (C) 2014-2024 Tamas K Lengyel
   {"Plugin":"procmon","TimeStamp":"1753206195.453337","PID":4,"PPID":0,"RunningProcess":"System","Bitness":64}
   {"Plugin":"procmon","TimeStamp":"1753206195.453543","PID":92,"PPID":4,"RunningProcess":"Registry","Bitness":64}
   ...

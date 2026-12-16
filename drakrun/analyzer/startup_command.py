@@ -75,7 +75,6 @@ def make_exec_parameters(
     start_command: list[str] | str,
     start_method: StartMethod,
     working_dir: Optional[str],
-    shellexec_supported: bool,
 ) -> ExecParameters:
     shellexec_args = None
     if start_method in ["shellexec", "runas"]:
@@ -85,16 +84,9 @@ def make_exec_parameters(
         else:
             splitted_cmd = start_command
 
-        if shellexec_supported:
-            exec_cmd = splitted_cmd[0]
-            shellexec_args = mslex.join(splitted_cmd[1:], for_cmd=False)
-            full_command = mslex.join(splitted_cmd, for_cmd=False)
-        else:
-            # If shellexec is not supported, we fallback to
-            # cmd.exe /C start "" <cmd>
-            start_method: StartMethod = "createproc"
-            exec_cmd = 'cmd.exe /C start "" ' + mslex.join(splitted_cmd, for_cmd=False)
-            full_command = exec_cmd
+        exec_cmd = splitted_cmd[0]
+        shellexec_args = mslex.join(splitted_cmd[1:], for_cmd=False)
+        full_command = mslex.join(splitted_cmd, for_cmd=False)
 
     elif start_method == "createproc":
         if type(start_command) is str:
