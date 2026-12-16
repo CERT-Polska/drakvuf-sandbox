@@ -1,5 +1,4 @@
 import subprocess
-from typing import List
 
 from .drakvuf_cmdline import get_base_injector_cmdline
 from .libvmi import VmiInfo
@@ -15,7 +14,7 @@ class Injector:
 
     def _run_with_timeout(
         self,
-        args: List[str],
+        args: list[str],
         timeout: int,
         check: bool = False,
         capture_output: bool = False,
@@ -43,20 +42,20 @@ class Injector:
                 raise subprocess.CalledProcessError(retcode, proc.args, output=outs, stderr=errs)
             return subprocess.CompletedProcess(proc.args, retcode, outs, errs)
 
-    def get_cmdline_generic(self, method: str, args: List[str]) -> List[str]:
+    def get_cmdline_generic(self, method: str, args: list[str]) -> list[str]:
         """Build base command line for all injection methods"""
         return get_base_injector_cmdline(self.vm_name, self.kernel_profile_path, self.vmi_info, method, args)
 
-    def get_cmdline_writefile(self, local: str, remote: str) -> List[str]:
+    def get_cmdline_writefile(self, local: str, remote: str) -> list[str]:
         return self.get_cmdline_generic("writefile", ["-e", remote, "-B", local])
 
-    def get_cmdline_readfile(self, remote: str, local: str) -> List[str]:
+    def get_cmdline_readfile(self, remote: str, local: str) -> list[str]:
         return self.get_cmdline_generic("readfile", ["-e", remote, "-B", local])
 
-    def get_cmdline_createproc(self, exec_cmd: str, wait: bool = False) -> List[str]:
+    def get_cmdline_createproc(self, exec_cmd: str, wait: bool = False) -> list[str]:
         return self.get_cmdline_generic("createproc", ["-e", exec_cmd, *(["-w"] if wait else [])])
 
-    def get_cmdline_shellcode(self, shellcode_path: str) -> List[str]:
+    def get_cmdline_shellcode(self, shellcode_path: str) -> list[str]:
         return self.get_cmdline_generic("shellcode", ["-e", shellcode_path])
 
     def write_file(self, local_path: str, remote_path: str, timeout: int = 60) -> subprocess.CompletedProcess:

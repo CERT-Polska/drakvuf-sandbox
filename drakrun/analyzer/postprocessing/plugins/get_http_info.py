@@ -1,5 +1,4 @@
 from collections import defaultdict
-from typing import Optional
 
 from .parse_utils import parse_apimon_arguments, parse_log, trim_method_name
 from .plugin_base import PostprocessContext
@@ -9,7 +8,7 @@ def get_http_info(context: PostprocessContext) -> None:
     analysis_dir = context.analysis_dir
     process_tree = context.process_tree
 
-    def filter_http(data: dict) -> Optional[dict]:
+    def filter_http(data: dict) -> dict | None:
         api_type = None
         if data["Event"] != "api_called":
             return None

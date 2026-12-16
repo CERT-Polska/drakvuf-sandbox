@@ -23,7 +23,7 @@ from .ipt_utils import (
 
 
 def debug_faults(page_faults):
-    faulted_pages = sorted(set(page_align((get_fault_va(fault))) for fault in page_faults))
+    faulted_pages = sorted(set(page_align(get_fault_va(fault)) for fault in page_faults))
 
     ranges = []
     current = []

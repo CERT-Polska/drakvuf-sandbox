@@ -1,7 +1,7 @@
 import logging
 import pathlib
 from collections import defaultdict
-from typing import BinaryIO, List, Optional
+from typing import BinaryIO
 
 import msgpack
 import msgspec
@@ -121,9 +121,9 @@ def get_log_index_for_process(index_file: BinaryIO, seqid: int, plugin_name: str
 
 def scattered_read_file(
     log_file: BinaryIO,
-    offsets: List[List[int]],
+    offsets: list[list[int]],
     skip: int = 0,
-    length: Optional[int] = None,
+    length: int | None = None,
 ):
     bytes_scanned = 0
     bytes_read = 0

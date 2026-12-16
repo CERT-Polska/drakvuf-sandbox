@@ -1,5 +1,5 @@
 import pathlib
-from typing import Any, Dict, List, NamedTuple, Optional, Protocol
+from typing import Any, NamedTuple, Protocol
 
 from drakrun.lib.config import DrakrunConfig
 
@@ -18,7 +18,7 @@ class PostprocessContext:
         self.config = config
         self.metadata = metadata
         self.options = metadata.options
-        self._process_tree: Optional[ProcessTree] = None
+        self._process_tree: ProcessTree | None = None
         # Quick metadata fetched along with analysis status
         self.extra_metadata = {}
         # More verbose data to be placed in report.json
@@ -34,10 +34,10 @@ class PostprocessContext:
     def process_tree(self, value: ProcessTree) -> None:
         self._process_tree = value
 
-    def update_metadata(self, metadata: Dict[str, Any]) -> None:
+    def update_metadata(self, metadata: dict[str, Any]) -> None:
         self.extra_metadata.update(metadata)
 
-    def update_report(self, report: Dict[str, Any]) -> None:
+    def update_report(self, report: dict[str, Any]) -> None:
         self.report.update(report)
 
 
@@ -48,6 +48,6 @@ class PostprocessFunction(Protocol):
 class PostprocessPlugin(NamedTuple):
     function: PostprocessFunction
     # Paths that are required by plugin to run
-    requires: List[str]
+    requires: list[str]
     # Paths that are products of processing and plugin is not run when they exist
-    generates: List[str]
+    generates: list[str]

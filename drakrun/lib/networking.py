@@ -8,7 +8,7 @@ import re
 import signal
 import subprocess
 import time
-from typing import Iterator, List, Optional
+from collections.abc import Iterator
 
 from .config import DNS_USE_GATEWAY_ADDRESS, OUT_INTERFACE_DEFAULT, NetworkConfigSection
 from .network_info import NetworkInfo
@@ -35,7 +35,7 @@ def iptables_chains_lock() -> Iterator[None]:
             fcntl.flock(lock_file, fcntl.LOCK_UN)
 
 
-def find_default_interface() -> Optional[str]:
+def find_default_interface() -> str | None:
     routes = (
         subprocess.check_output("ip route show default", shell=True, stderr=subprocess.STDOUT)
         .decode("ascii")
@@ -131,7 +131,7 @@ def del_iptable_rule(rule) -> None:
             all_cleared = True
 
 
-def list_iptables_rules(table=None) -> List[str]:
+def list_iptables_rules(table=None) -> list[str]:
     return subprocess.check_output(
         f"iptables -S {f'-t {table}' if table is not None else ''}",
         shell=True,
@@ -317,7 +317,7 @@ def _setup_vm_network(network_info: NetworkInfo) -> None:
     if network_info.net_enable:
         out_interface = network_info.out_interface
         if not interface_exists(out_interface):
-            raise ValueError(f"Invalid network interface: {repr(out_interface)}")
+            raise ValueError(f"Invalid network interface: {out_interface!r}")
 
         with open("/proc/sys/net/ipv4/ip_forward", "w") as f:
             f.write("1\n")
@@ -408,7 +408,7 @@ def stop_vm_network(vm_id: int):
     network_info_path.unlink()
 
 
-def list_vm_bridges() -> List[str]:
+def list_vm_bridges() -> list[str]:
     brctl_show_lines = subprocess.check_output(
         "brctl show",
         shell=True,

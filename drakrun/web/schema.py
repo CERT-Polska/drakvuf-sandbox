@@ -1,5 +1,5 @@
 import uuid
-from typing import Annotated, List, Optional
+from typing import Annotated
 
 from flask_openapi3 import FileStorage
 from pydantic import AfterValidator, BaseModel, Field, RootModel
@@ -13,21 +13,21 @@ class APIErrorResponse(BaseModel):
 
 class UploadFileForm(BaseModel):
     file: FileStorage
-    timeout: Optional[int] = Field(default=None, description="Analysis timeout")
-    file_name: Optional[str] = Field(default=None, description="Target file name")
-    file_path: Optional[str] = Field(default=None, description="Target file path")
-    start_command: Optional[str] = Field(default=None, description="Start command")
-    start_method: Optional[StartMethod] = Field(default=None, description="Start method")
-    start_working_dir: Optional[str] = Field(default=None, description="Start working directory")
-    plugins: Optional[List[str]] = Field(default=None, description="Plugins to use (in JSON array string)")
-    preset: Optional[str] = Field(default=None, description="Analysis settings preset")
-    no_internet: Optional[bool] = Field(default=False, description="Disable Internet connection")
-    no_screenshots: Optional[bool] = Field(default=False, description="Disable screenshots")
-    extract_archive: Optional[bool] = Field(default=False, description="Sample is an archive, extract it")
-    archive_entry_path: Optional[str] = Field(
+    timeout: int | None = Field(default=None, description="Analysis timeout")
+    file_name: str | None = Field(default=None, description="Target file name")
+    file_path: str | None = Field(default=None, description="Target file path")
+    start_command: str | None = Field(default=None, description="Start command")
+    start_method: StartMethod | None = Field(default=None, description="Start method")
+    start_working_dir: str | None = Field(default=None, description="Start working directory")
+    plugins: list[str] | None = Field(default=None, description="Plugins to use (in JSON array string)")
+    preset: str | None = Field(default=None, description="Analysis settings preset")
+    no_internet: bool | None = Field(default=False, description="Disable Internet connection")
+    no_screenshots: bool | None = Field(default=False, description="Disable screenshots")
+    extract_archive: bool | None = Field(default=False, description="Sample is an archive, extract it")
+    archive_entry_path: str | None = Field(
         default=None, description="Path inside archive to execute (for archive mode)"
     )
-    archive_password: Optional[str] = Field(default=None, description="Archive password")
+    archive_password: str | None = Field(default=None, description="Archive password")
 
 
 class UploadAnalysisResponse(BaseModel):
@@ -37,11 +37,11 @@ class UploadAnalysisResponse(BaseModel):
 class AnalysisResponse(BaseModel):
     id: str = Field(description="Unique analysis ID")
     status: str = Field(description="Analysis status")
-    time_started: Optional[str] = Field(default=None, description="Analysis start time in ISO format")
-    time_ended: Optional[str] = Field(default=None, description="Analysis end time in ISO format")
+    time_started: str | None = Field(default=None, description="Analysis start time in ISO format")
+    time_ended: str | None = Field(default=None, description="Analysis end time in ISO format")
 
 
-AnalysisListResponse = RootModel[List[AnalysisResponse]]
+AnalysisListResponse = RootModel[list[AnalysisResponse]]
 
 
 class AnalysisRequestPath(BaseModel):

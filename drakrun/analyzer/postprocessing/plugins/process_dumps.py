@@ -3,7 +3,7 @@ import os
 import shutil
 import zipfile
 from collections import defaultdict
-from typing import Any, Dict, Optional
+from typing import Any
 
 from drakrun.lib.paths import DUMPS_DIR, DUMPS_ZIP
 
@@ -18,7 +18,7 @@ def process_dumps(context: PostprocessContext) -> None:
     process_tree = context.process_tree
     memdump_config = context.config.memdump
 
-    def parse_memdump(data: Dict[str, Any]) -> Optional[Dict[str, Any]]:
+    def parse_memdump(data: dict[str, Any]) -> dict[str, Any] | None:
         event_uid = int(data["EventUID"], 16)
         pid = data["PID"]
         process = process_tree.get_process_for_evtid(pid, event_uid)

@@ -78,7 +78,7 @@ def find_latest_version() -> str:
     """Find current latest version from version files"""
     current_version = None
 
-    for path in VERSION_FILES.keys():
+    for path in VERSION_FILES:
         if not path.exists():
             raise RuntimeError(f"File {path} is missing in project root dir?")
 
@@ -146,7 +146,7 @@ def bump_version(new_version: str) -> None:
     def subst_version(repl):
         return repl.string[repl.start(0) : repl.start(1)] + new_version + repl.string[repl.end(1) : repl.end(0)]
 
-    for path in VERSION_FILES.keys():
+    for path in VERSION_FILES:
         if not path.exists():
             raise RuntimeError(f"File {path} is missing in project root dir?")
 
@@ -176,7 +176,7 @@ def bump_version(new_version: str) -> None:
 
     changes = False
 
-    for path in output_files.keys():
+    for path in output_files:
         input_lines = input_files[path].splitlines()
         output_lines = output_files[path].splitlines()
         if input_lines == output_lines:

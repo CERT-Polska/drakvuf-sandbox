@@ -19,7 +19,7 @@ setup(
     package_dir={"drakrun": "drakrun"},
     packages=find_packages(),
     include_package_data=True,
-    python_requires=">=3.9",
+    python_requires=">=3.12",
     install_requires=open("requirements.txt").read().splitlines(),
     entry_points={
         "console_scripts": [

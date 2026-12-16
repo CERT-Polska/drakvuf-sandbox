@@ -3,7 +3,7 @@ import pathlib
 import random
 import string
 import unicodedata
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 import mslex
 from pathvalidate import Platform, is_valid_filename
@@ -60,15 +60,15 @@ def get_startup_method_and_argv(target_path: str, preferred_method: StartMethod)
 class ExecParameters(NamedTuple):
     start_method: StartMethod
     command: str
-    shellexec_args: Optional[str]
+    shellexec_args: str | None
     full_command: str
-    working_dir: Optional[str]
+    working_dir: str | None
 
 
 def make_exec_parameters(
     start_command: list[str] | str,
     start_method: StartMethod,
-    working_dir: Optional[str],
+    working_dir: str | None,
     shellexec_supported: bool,
 ) -> ExecParameters:
     shellexec_args = None

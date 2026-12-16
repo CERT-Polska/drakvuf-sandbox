@@ -32,7 +32,7 @@ def split_drakmon_log(context: PostprocessContext) -> None:
             except (UnicodeDecodeError, json.JSONDecodeError):
                 # Log the failure and count statistics
 
-                plugin_heuristic: bytes = r'"Plugin": "(\w+)"'.encode()
+                plugin_heuristic: bytes = rb'"Plugin": "(\w+)"'
                 match = re.match(plugin_heuristic, line)
                 if match:
                     # we've matched a unicode word, this shouldn't fail

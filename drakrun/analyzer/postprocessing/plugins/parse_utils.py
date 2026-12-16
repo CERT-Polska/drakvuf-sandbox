@@ -2,15 +2,15 @@ import ast
 import logging
 import pathlib
 import string
-from datetime import datetime, timezone
-from typing import Callable, Iterator, List, Optional, Union
+from collections.abc import Callable, Iterator
+from datetime import UTC, datetime
 
 import msgspec
 
 logger = logging.getLogger(__name__)
 
 
-def parse_log(log_file: pathlib.Path, filter_cb: Callable[[dict], Optional[dict]]) -> Iterator[dict]:
+def parse_log(log_file: pathlib.Path, filter_cb: Callable[[dict], dict | None]) -> Iterator[dict]:
     with log_file.open("r") as f:
         for line_no, line in enumerate(f):
             try:
@@ -31,7 +31,7 @@ def trim_method_name(method: str) -> str:
     return method
 
 
-def parse_apimon_arguments(args: List[str]) -> List[Union[int, str]]:
+def parse_apimon_arguments(args: list[str]) -> list[int | str]:
     parsed_args = []
     for arg in args:
         if not arg.startswith("Arg"):
@@ -45,7 +45,7 @@ def parse_apimon_arguments(args: List[str]) -> List[Union[int, str]]:
     return parsed_args
 
 
-def epoch_to_timestring(unix_time: Optional[float]) -> Optional[str]:
+def epoch_to_timestring(unix_time: float | None) -> str | None:
     # This method converts a unix epoch time into a formated time string.
     # Example:
     #   Input: 1716998460.000
@@ -54,5 +54,5 @@ def epoch_to_timestring(unix_time: Optional[float]) -> Optional[str]:
         # Sometimes the time in the logs would be zero or None
         return None
 
-    tm = datetime.fromtimestamp(unix_time, tz=timezone.utc)
+    tm = datetime.fromtimestamp(unix_time, tz=UTC)
     return tm.isoformat()

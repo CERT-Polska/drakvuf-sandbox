@@ -331,7 +331,7 @@ def get_drakshell(vm, injector):
         drakshell.connect()
         connected = True
     except Exception as e:
-        log.warning(f"Failed to connect to drakshell: {str(e)}")
+        log.warning(f"Failed to connect to drakshell: {e!s}")
 
     if not connected:
         log.info("Injecting drakshell...")

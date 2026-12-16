@@ -1,7 +1,7 @@
 import hashlib
 import json
 import pathlib
-from typing import Any, Optional
+from typing import Any
 
 import magic
 from pydantic import BaseModel, ConfigDict
@@ -15,7 +15,7 @@ class FileMetadata(BaseModel):
     sha256: str
 
     @classmethod
-    def evaluate(cls, file_path: pathlib.Path, file_name: Optional[str] = None):
+    def evaluate(cls, file_path: pathlib.Path, file_name: str | None = None):
         sample_sha256 = hashlib.sha256()
         with file_path.open("rb") as f:
             for chunk in iter(lambda: f.read(32 * 4096), b""):
@@ -37,17 +37,17 @@ class AnalysisMetadata(BaseModel):
     model_config = ConfigDict(extra="allow")
     id: str
     options: AnalysisOptions
-    time_started: Optional[str] = None
-    time_finished: Optional[str] = None
-    time_execution_started: Optional[str] = None
+    time_started: str | None = None
+    time_finished: str | None = None
+    time_execution_started: str | None = None
     # Status of the job
-    status: Optional[str] = None
+    status: str | None = None
     # Detailed status (doesn't occur in metadata.json)
-    substatus: Optional[str] = None
+    substatus: str | None = None
     # Guest VM id where sample was executed
-    vm_id: Optional[int] = None
+    vm_id: int | None = None
     # File metadata (None in case of fileless analysis - possible via CLI)
-    file: Optional[FileMetadata] = None
+    file: FileMetadata | None = None
 
     @classmethod
     def load_from_dict(cls, obj: dict[str, Any]):

@@ -1,5 +1,3 @@
-from typing import Optional
-
 from .parse_utils import parse_log
 from .plugin_base import PostprocessContext
 
@@ -8,7 +6,7 @@ def get_ttps_info(context: PostprocessContext) -> None:
     analysis_dir = context.analysis_dir
     process_tree = context.process_tree
 
-    def filter_ttps(data: dict) -> Optional[dict]:
+    def filter_ttps(data: dict) -> dict | None:
         pid_occurrences = data["occurrences"]
         processes = []
         for process in pid_occurrences:

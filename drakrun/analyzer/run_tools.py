@@ -4,7 +4,6 @@ import pathlib
 import subprocess
 import threading
 import time
-from typing import List, Optional
 
 from drakrun.analyzer.screenshotter import Screenshotter
 from drakrun.analyzer.startup_command import ExecParameters
@@ -71,10 +70,10 @@ def run_drakvuf(
     kernel_profile_path: str,
     output_file: pathlib.Path,
     output_err_file: pathlib.Path,
-    drakvuf_args: List[str],
+    drakvuf_args: list[str],
     drakvuf_version_info: DrakvufVersionInfo,
-    exec_parameters: Optional[ExecParameters] = None,
-    drakvuf_cwd: Optional[pathlib.Path] = None,
+    exec_parameters: ExecParameters | None = None,
+    drakvuf_cwd: pathlib.Path | None = None,
 ):
     drakvuf_cmdline = get_base_drakvuf_cmdline(
         vm_name,

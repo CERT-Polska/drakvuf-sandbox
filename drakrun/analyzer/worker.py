@@ -2,7 +2,6 @@ import datetime
 import logging
 import shutil
 import socket
-from typing import List, Optional
 
 from redis import Redis
 from rq import Queue, Worker, get_current_job
@@ -24,7 +23,7 @@ from .analysis_options import AnalysisOptions
 from .analyzer import AnalysisSubstatus, analyze_file
 
 ANALYSIS_QUEUE_NAME = "drakrun-analysis"
-_WORKER_VM_ID: Optional[int] = None
+_WORKER_VM_ID: int | None = None
 
 logger = logging.getLogger(__name__)
 
@@ -110,7 +109,7 @@ def worker_analyze(options: AnalysisOptions):
     def substatus_callback(substatus: AnalysisSubstatus, updated_options: bool = False):
         job.meta["substatus"] = substatus.value
         if substatus == AnalysisSubstatus.analyzing:
-            metadata.time_execution_started = datetime.datetime.now(datetime.timezone.utc).isoformat()
+            metadata.time_execution_started = datetime.datetime.now(datetime.UTC).isoformat()
             job.meta["time_execution_started"] = metadata.time_execution_started
         if updated_options:
             job.meta["options"] = options.to_dict(exclude_none=True)
@@ -140,7 +139,7 @@ def worker_analyze(options: AnalysisOptions):
         file_handler.close()
 
         metadata.status = "finished" if job_success else "failed"
-        metadata.time_finished = datetime.datetime.now(datetime.timezone.utc).isoformat()
+        metadata.time_finished = datetime.datetime.now(datetime.UTC).isoformat()
         job.meta["time_finished"] = metadata.time_finished
         job.save_meta()
 
@@ -190,7 +189,7 @@ def enqueue_analysis(
     )
 
 
-def get_analyses_list(connection: Redis) -> List[Job]:
+def get_analyses_list(connection: Redis) -> list[Job]:
     queue = Queue(name=ANALYSIS_QUEUE_NAME, connection=connection)
     jobs = list(queue.get_jobs())
     for job_registry in [

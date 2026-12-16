@@ -1,5 +1,5 @@
 import pathlib
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 from pydantic import BaseModel, ConfigDict, Field
 from pydantic_settings import (
@@ -18,8 +18,8 @@ OUT_INTERFACE_DEFAULT = "default"
 class RedisConfigSection(BaseModel):
     host: str = "localhost"
     port: int = 6379
-    username: Optional[str] = None
-    password: Optional[str] = None
+    username: str | None = None
+    password: str | None = None
 
     def make_url(self):
         if self.username is not None and self.password is not None:
@@ -36,14 +36,14 @@ class NetworkConfigSection(BaseModel):
 
 class DrakrunConfigSection(BaseModel):
     model_config = ConfigDict(extra="ignore")
-    plugins: List[str]
+    plugins: list[str]
     default_timeout: int
     job_timeout_leeway: int = 600
-    net_enable: Optional[bool] = None
-    apimon_hooks_path: Optional[pathlib.Path] = None
-    syscall_hooks_path: Optional[pathlib.Path] = None
-    extra_drakvuf_args: Optional[Dict[str, Any]] = None
-    extra_output_subdirs: Optional[List[str]] = None
+    net_enable: bool | None = None
+    apimon_hooks_path: pathlib.Path | None = None
+    syscall_hooks_path: pathlib.Path | None = None
+    extra_drakvuf_args: dict[str, Any] | None = None
+    extra_output_subdirs: list[str] | None = None
     no_post_restore: bool = False
     no_screenshotter: bool = False
     result_ttl: int = -1
@@ -52,23 +52,23 @@ class DrakrunConfigSection(BaseModel):
     path_to_7zip: str = "C:/Program Files/7-Zip/7z.exe"
     # Override hostname used in worker names on this host.
     # It gets automatically detected if not set.
-    worker_hostname: Optional[str] = None
+    worker_hostname: str | None = None
     # Don't pick 'shellexec' method even if supported by Drakvuf
     no_shellexec: bool = False
 
 
 class DrakrunDefaultsPresetSection(BaseModel):
-    plugins: Optional[List[str]] = None
-    default_timeout: Optional[int] = None
-    job_timeout_leeway: Optional[int] = None
-    net_enable: Optional[bool] = None
-    apimon_hooks_path: Optional[pathlib.Path] = None
-    syscall_hooks_path: Optional[pathlib.Path] = None
-    extra_drakvuf_args: Optional[Dict[str, Any]] = None
-    extra_output_subdirs: Optional[List[str]] = None
-    no_post_restore: Optional[bool] = None
-    no_screenshotter: Optional[bool] = None
-    gzip_syscalls: Optional[bool] = None
+    plugins: list[str] | None = None
+    default_timeout: int | None = None
+    job_timeout_leeway: int | None = None
+    net_enable: bool | None = None
+    apimon_hooks_path: pathlib.Path | None = None
+    syscall_hooks_path: pathlib.Path | None = None
+    extra_drakvuf_args: dict[str, Any] | None = None
+    extra_output_subdirs: list[str] | None = None
+    no_post_restore: bool | None = None
+    no_screenshotter: bool | None = None
+    gzip_syscalls: bool | None = None
 
 
 class CapaConfigSection(BaseModel):
@@ -95,14 +95,14 @@ class S3StorageConfigSection(BaseModel):
     bucket: str = "drakrun"
     address: str
     access_key: str
-    secret_key: Optional[str]
+    secret_key: str | None
     iam_auth: bool = False
     remove_local_after_upload: bool = True
 
 
 class KartonConfigSection(BaseModel):
     enabled: bool = False
-    config_path: Optional[pathlib.Path] = None
+    config_path: pathlib.Path | None = None
     # redis expire timeout for karton results
     redis_ttl: int = 3600
     # How often KartonState is polled to check if analysis is done
@@ -123,10 +123,10 @@ class DrakrunConfig(BaseSettings):
     capa: CapaConfigSection = CapaConfigSection()
     memdump: MemdumpConfigSection = MemdumpConfigSection()
     karton: KartonConfigSection = KartonConfigSection()
-    s3: Optional[S3StorageConfigSection] = None
-    preset: Dict[str, DrakrunDefaultsPresetSection] = Field(default_factory=dict)
+    s3: S3StorageConfigSection | None = None
+    preset: dict[str, DrakrunDefaultsPresetSection] = Field(default_factory=dict)
 
-    def get_drakrun_defaults(self, preset_name: Optional[str] = None) -> DrakrunDefaultsPresetSection:
+    def get_drakrun_defaults(self, preset_name: str | None = None) -> DrakrunDefaultsPresetSection:
         if preset_name is None:
             preset = dict(DrakrunDefaultsPresetSection())
         elif preset_name not in self.preset:

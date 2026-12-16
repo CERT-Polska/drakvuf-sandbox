@@ -8,7 +8,6 @@ import pathlib
 import shutil
 import subprocess
 import time
-from typing import Tuple
 
 from .install_info import InstallInfo
 
@@ -380,15 +379,13 @@ class Qcow2StorageBackend(StorageBackendBase):
 
     def export_vm0(self, gzip_path: pathlib.Path) -> None:
         volume_path = self.snapshot_dir / "vm-0.img"
-        with volume_path.open("rb") as src:
-            with gzip.open(gzip_path, "wb", compresslevel=6) as dst:
-                shutil.copyfileobj(src, dst)
+        with volume_path.open("rb") as src, gzip.open(gzip_path, "wb", compresslevel=6) as dst:
+            shutil.copyfileobj(src, dst)
 
     def import_vm0(self, gzip_path: pathlib.Path) -> None:
         volume_path = self.snapshot_dir / "vm-0.img"
-        with gzip.open(gzip_path, "rb") as src:
-            with volume_path.open("wb") as dst:
-                shutil.copyfileobj(src, dst)
+        with gzip.open(gzip_path, "rb") as src, volume_path.open("wb") as dst:
+            shutil.copyfileobj(src, dst)
 
     def delete_vm_volume_by_name(self, volume_name: str) -> None:
         # unmount can be done here
@@ -454,7 +451,6 @@ class LvmStorageBackend(StorageBackendBase):
     def snapshot_vm0_volume(self) -> None:
         """Saves or snapshots base vm-0 volume for later use by other VMs"""
         # We'll be using vm-0 as backing storage. LVM can't make hierarchy of snapshots
-        pass
 
     def get_vm_disk_path_by_name(self, volume_name: str) -> str:
         """Returns disk path for given VM as defined by XL configuration"""
@@ -615,7 +611,7 @@ REGISTERED_BACKENDS = {
     "lvm": LvmStorageBackend,
 }
 
-REGISTERED_BACKEND_NAMES: Tuple[str] = tuple(REGISTERED_BACKENDS.keys())
+REGISTERED_BACKEND_NAMES: tuple[str] = tuple(REGISTERED_BACKENDS.keys())
 
 
 class InvalidStorageBackend(Exception):

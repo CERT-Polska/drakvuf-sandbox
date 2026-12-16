@@ -3,7 +3,6 @@ import json
 import os
 import pathlib
 from io import BytesIO
-from typing import Optional
 
 from botocore.exceptions import ClientError
 from botocore.response import StreamingBody
@@ -141,7 +140,7 @@ def send_analysis_file(
     path: str,
     mimetype: str,
     s3_config: S3StorageConfigSection,
-    download_name: Optional[str] = None,
+    download_name: str | None = None,
 ):
     if not is_s3_enabled(s3_config):
         base_path = ANALYSES_DIR / analysis_id

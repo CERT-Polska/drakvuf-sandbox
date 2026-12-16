@@ -1,6 +1,6 @@
 import logging
 import pathlib
-from typing import BinaryIO, Optional
+from typing import BinaryIO
 
 import boto3
 from botocore.client import BaseClient
@@ -17,7 +17,7 @@ from .config import S3StorageConfigSection
 logger = logging.getLogger(__name__)
 
 
-def is_s3_enabled(s3_config: Optional[S3StorageConfigSection]) -> bool:
+def is_s3_enabled(s3_config: S3StorageConfigSection | None) -> bool:
     return bool(s3_config is not None and s3_config.enabled)
 
 
@@ -36,8 +36,7 @@ def get_s3_client(s3_config: S3StorageConfigSection) -> BaseClient:
                     "s3",
                     endpoint_url=s3_config.address,
                 )
-        else:
-            raise RuntimeError("Unable to fetch IAM credentials")
+        raise RuntimeError("Unable to fetch IAM credentials")
     else:
         return boto3.client(
             "s3",

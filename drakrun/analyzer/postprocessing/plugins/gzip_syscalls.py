@@ -20,7 +20,6 @@ def gzip_syscalls(context: PostprocessContext) -> None:
         log_path = analysis_dir / f"{name}.log"
         log_path_gz = analysis_dir / f"{name}.log.gz"
         if log_path.exists():
-            with log_path.open("rb") as f_in:
-                with gzip.open(log_path_gz, "wb") as f_out:
-                    shutil.copyfileobj(f_in, f_out)
+            with log_path.open("rb") as f_in, gzip.open(log_path_gz, "wb") as f_out:
+                shutil.copyfileobj(f_in, f_out)
         log_path.unlink()

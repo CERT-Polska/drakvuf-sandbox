@@ -1,9 +1,14 @@
-from typing import NamedTuple, Optional
+from typing import NamedTuple
 
 from ..paths import VMI_PROFILES_DIR
 from ..version_detection import DrakvufVersionInfo
 
-DLL = NamedTuple("DLL", [("path", str), ("dest", str), ("arg", Optional[str])])
+
+class DLL(NamedTuple):
+    path: str
+    dest: str
+    arg: str | None
+
 
 # profile file list, without 'C:\' and with '/' instead of '\'
 # Profiles required by Drakvuf core

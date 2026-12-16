@@ -1,7 +1,6 @@
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Optional
 
 from dataclasses_json import DataClassJsonMixin, config
 
@@ -47,7 +46,7 @@ class VmiOffsets(DataClassJsonMixin):
 class VmiInfo(DataClassJsonMixin):
     vmi_offsets: VmiOffsets
     inject_pid: int
-    inject_tid: Optional[int] = None
+    inject_tid: int | None = None
 
     @staticmethod
     def load(file_path: str) -> "VmiInfo":

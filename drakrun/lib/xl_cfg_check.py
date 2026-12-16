@@ -2,7 +2,6 @@ import logging
 import pathlib
 import re
 import subprocess
-from typing import Optional, Tuple
 
 from .install_info import InstallInfo
 from .paths import INSTALL_INFO_PATH, XL_CFG_TEMPLATE_PATH
@@ -17,7 +16,7 @@ AUDIO_BACKEND_ARGS = '"-audiodev", "none,id=snd0", "-global", "hda-duplex.audiod
 AUDIO_BACKEND_LINE = f"device_model_args_hvm = [ {AUDIO_BACKEND_ARGS} ]"
 
 
-def get_xen_version() -> Optional[Tuple[int, int]]:
+def get_xen_version() -> tuple[int, int] | None:
     """Returns (major, minor) of the running Xen, or None if it can't be determined"""
     try:
         output = subprocess.run(["xl", "info"], capture_output=True, text=True, check=True, timeout=10).stdout
@@ -41,7 +40,7 @@ def get_xl_cfg_template_path() -> pathlib.Path:
         return XL_CFG_TEMPLATE_PATH
 
 
-def check_xl_cfg_template(template_path: pathlib.Path) -> Optional[str]:
+def check_xl_cfg_template(template_path: pathlib.Path) -> str | None:
     """
     Returns a warning if the xl config template is known not to work
     with the running Xen version, None otherwise.
@@ -69,7 +68,7 @@ def check_xl_cfg_template(template_path: pathlib.Path) -> Optional[str]:
     )
 
 
-def warn_about_xl_cfg_template(template_path: Optional[pathlib.Path] = None) -> bool:
+def warn_about_xl_cfg_template(template_path: pathlib.Path | None = None) -> bool:
     """Logs a warning if the xl config template needs fixing. Returns True if it does."""
     if template_path is None:
         template_path = get_xl_cfg_template_path()

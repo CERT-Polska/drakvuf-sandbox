@@ -52,7 +52,7 @@ def drakshell(vm_id, cmd):
         drakshell.connect()
         connected = True
     except Exception as e:
-        log.warning(f"Failed to connect to drakshell: {str(e)}")
+        log.warning(f"Failed to connect to drakshell: {e!s}")
 
     if not connected:
         log.info("Injecting drakshell...")
@@ -63,7 +63,7 @@ def drakshell(vm_id, cmd):
         drakshell.connect()
 
     info = drakshell.get_info()
-    log.info(f"Drakshell active on: {str(info)}")
+    log.info(f"Drakshell active on: {info!s}")
 
     process = drakshell.run_interactive(cmd, sys.stdin, sys.stdout, sys.stderr)
     exit_code = process.join()

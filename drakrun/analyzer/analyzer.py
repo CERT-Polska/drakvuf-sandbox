@@ -3,7 +3,7 @@ import json
 import logging
 import pathlib
 import subprocess
-from typing import Any, Dict, List, Optional, Protocol
+from typing import Any, Protocol
 
 from drakrun.lib.config import DrakrunConfig, NetworkConfigSection, load_config
 from drakrun.lib.drakshell import Drakshell
@@ -62,7 +62,7 @@ def prepare_output_dir(output_dir: pathlib.Path, options: AnalysisOptions) -> No
             subdir.mkdir()
 
 
-def args_dict_to_list(args: Dict[str, Any]) -> List[str]:
+def args_dict_to_list(args: dict[str, Any]) -> list[str]:
     args_list = []
     for argname, argvalue in args.items():
         if argvalue in [None, False]:
@@ -77,7 +77,7 @@ def args_dict_to_list(args: Dict[str, Any]) -> List[str]:
     return args_list
 
 
-def prepare_drakvuf_args(output_dir: pathlib.Path, options: AnalysisOptions) -> List[str]:
+def prepare_drakvuf_args(output_dir: pathlib.Path, options: AnalysisOptions) -> list[str]:
     base_args = {
         "-a": [plugin_name for plugin_name in options.plugins],
         "-t": options.timeout,
@@ -121,7 +121,7 @@ def extract_archive_on_vm(
     host_sample_path: pathlib.Path,
     guest_archive_name: str,
     guest_target_directory: pathlib.PureWindowsPath,
-    archive_password: Optional[str],
+    archive_password: str | None,
 ) -> pathlib.PureWindowsPath:
     guest_archive_target_path = guest_target_directory / pathlib.PureWindowsPath(guest_archive_name)
     if guest_archive_target_path.suffix.lower() != ".zip":
@@ -149,7 +149,7 @@ def analyze_file(
     vm_id: int,
     output_dir: pathlib.Path,
     metadata: AnalysisMetadata,
-    substatus_callback: Optional[AnalysisSubstatusCallback] = None,
+    substatus_callback: AnalysisSubstatusCallback | None = None,
 ):
     config = load_config()
     install_info = InstallInfo.load(INSTALL_INFO_PATH)
@@ -205,7 +205,7 @@ def analyze_file(
         drakshell = Drakshell(vm.vm_name)
         drakshell.connect(timeout=10)
         info = drakshell.get_info()
-        log.info(f"Drakshell active on: {str(info)}")
+        log.info(f"Drakshell active on: {info!s}")
 
         if not options.no_post_restore:
             log.info("Running post-restore command...")

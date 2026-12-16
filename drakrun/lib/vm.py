@@ -1,6 +1,5 @@
 import logging
 from pathlib import Path
-from typing import List, Optional
 
 from .config import NetworkConfigSection
 from .install_info import InstallInfo
@@ -49,11 +48,11 @@ class VirtualMachine:
     def get_domid(self) -> int:
         return xen_get_domid(self.vm_name)
 
-    def _generate_vm_conf(self, disks: List[str]) -> Path:
+    def _generate_vm_conf(self, disks: list[str]) -> Path:
         with open(self.install_info.xl_cfg_template, "r") as f:
             template = f.read()
 
-        disks = ", ".join(['"{}"'.format(disk) for disk in disks])
+        disks = ", ".join([f'"{disk}"' for disk in disks])
 
         template = template.replace("{{ VM_NAME }}", str(self.vm_name))
         template = template.replace("{{ VM_ID }}", str(self.vm_id))
@@ -86,7 +85,7 @@ class VirtualMachine:
             self._network_info = NetworkInfo.load(network_info_path)
         return self._network_info
 
-    def create(self, iso_path: Optional[str] = None) -> None:
+    def create(self, iso_path: str | None = None) -> None:
         disks = [self.storage.get_vm_disk_path(self.vm_id)]
         if iso_path is not None:
             iso_disk = f"file:{iso_path},{FIRST_CDROM_DRIVE}:cdrom,r"
@@ -103,7 +102,7 @@ class VirtualMachine:
             warn_about_xl_cfg_template(self.install_info.xl_cfg_template)
             raise
 
-    def restore(self, snapshot_path: Optional[str] = None, cold_boot=False) -> None:
+    def restore(self, snapshot_path: str | None = None, cold_boot=False) -> None:
         if not cold_boot and snapshot_path is None:
             snapshot_path = (Path(self.install_info.snapshot_dir) / "snapshot.sav").as_posix()
         # Ensure VM is destroyed
@@ -130,7 +129,7 @@ class VirtualMachine:
             warn_about_xl_cfg_template(self.install_info.xl_cfg_template)
             raise
 
-    def save(self, snapshot_path: Optional[str] = None) -> None:
+    def save(self, snapshot_path: str | None = None) -> None:
         if snapshot_path is None:
             snapshot_path = (Path(self.install_info.snapshot_dir) / "snapshot.sav").as_posix()
 
