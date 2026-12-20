@@ -45,6 +45,7 @@ class DrakrunConfigSection(BaseModel):
     syscall_hooks_path: Optional[pathlib.Path] = None
     extra_drakvuf_args: Optional[Dict[str, Any]] = None
     extra_output_subdirs: Optional[List[str]] = None
+    lazy_disarm: int = Field(default=4, ge=0)
     no_post_restore: bool = False
     no_screenshotter: bool = False
     result_ttl: int = -1
@@ -81,6 +82,7 @@ class DrakrunDefaultsPresetSection(BaseModel):
     syscall_hooks_path: Optional[pathlib.Path] = None
     extra_drakvuf_args: Optional[Dict[str, Any]] = None
     extra_output_subdirs: Optional[List[str]] = None
+    lazy_disarm: Optional[int] = Field(default=None, ge=0)
     no_post_restore: Optional[bool] = None
     no_screenshotter: Optional[bool] = None
     gzip_syscalls: Optional[bool] = None

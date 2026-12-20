@@ -104,6 +104,8 @@ def prepare_drakvuf_args(
         else:
             syscall_hooks_path = (PACKAGE_DATA_PATH / "syscalls.txt").resolve()
         base_args["--syscall-hooks-list"] = syscall_hooks_path.as_posix()
+    if options.lazy_disarm:
+        base_args["--lazy-disarm"] = options.lazy_disarm
     if options.extra_drakvuf_args is not None:
         base_args.update(options.extra_drakvuf_args)
     return args_dict_to_list(base_args)

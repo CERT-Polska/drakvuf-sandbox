@@ -1,7 +1,7 @@
 import pathlib
 from typing import Any, Dict, List, Literal, Optional, Union
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from drakrun.lib.config import DrakrunConfig
 
@@ -44,6 +44,9 @@ class AnalysisOptions(BaseModel):
     extra_drakvuf_args: Optional[Dict[str, Any]] = None
     # extra directories to create in output dir
     extra_output_subdirs: Optional[List[str]] = None
+    # Lazy disarm of DRAKVUF breakpoints: empty hits before a breakpoint
+    # without traps is disarmed (0: off)
+    lazy_disarm: Optional[int] = Field(default=None, ge=0)
     # Don't restore/destroy the VM
     no_vm_restore: Optional[bool] = None
     # Don't run a post-restore script

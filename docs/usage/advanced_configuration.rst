@@ -126,6 +126,11 @@ This section defines various analysis parameters.
    * - extra_output_subdirs
      - None
      - Additional subdirectories created in analysis output directory. See also "Adding extra directories and flags to Drakvuf command line"
+   * - lazy_disarm
+     - 4
+     - Lazy disarm of DRAKVUF breakpoints (``--lazy-disarm``): a breakpoint whose last trap is removed stays armed
+       until it gets this many hits with no trap to handle, which saves re-arming breakpoints that are used again
+       and again (e.g. return traps). ``0`` turns lazy disarm off. Can be also set per preset.
    * - no_post_restore
      - false
      - Don't run post-restore script when analysis is started.
