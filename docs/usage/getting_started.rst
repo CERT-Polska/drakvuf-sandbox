@@ -223,11 +223,11 @@ Check if ``drakvuf`` and ``injector`` commands load correctly:
 .. code-block:: console
 
     $ drakvuf
-    1745511832.661881 DRAKVUF v1.1-f46a733 Copyright (C) 2014-2024 Tamas K Lengyel
+    1797424512.661881 DRAKVUF v1.1-1509-640e266 Copyright (C) 2014-2024 Tamas K Lengyel
     No domain name specified (-d)!
 
     $ injector
-    DRAKVUF injector v1.1-f46a733 Copyright (C) 2014-2024 Tamas K Lengyel
+    DRAKVUF injector v1.1-1509-640e266 Copyright (C) 2014-2024 Tamas K Lengyel
     Required input:
       ... (truncated help message)
 
