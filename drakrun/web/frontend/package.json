@@ -19,7 +19,7 @@
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@melloware/react-logviewer": "^6.6.0",
     "@novnc/novnc": "^1.7.0",
-    "axios": "^1.21.1",
+    "axios": "^1.22.0",
     "bootstrap": "^5.3.9",
     "jszip": "^3.10.2",
     "react": "^19.3.1",
